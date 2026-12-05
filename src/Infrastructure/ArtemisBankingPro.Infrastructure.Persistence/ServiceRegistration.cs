@@ -1,4 +1,5 @@
 using ArtemisBankingPro.Infrastructure.Persistence.Contexts;
+using ArtemisBankingPro.Infrastructure.Persistence.Seeds;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,5 +20,13 @@ public static class ServiceRegistration
                 sql => sql.MigrationsAssembly(typeof(ApplicationContext).Assembly.FullName)));
 
         return services;
+    }
+
+    /// <summary>Crea los datos iniciales del dominio. Llamar después de RunIdentitySeedsAsync.</summary>
+    public static async Task RunPersistenceSeedsAsync(this IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationContext>();
+        await DefaultDataSeeder.SeedAsync(context);
     }
 }
