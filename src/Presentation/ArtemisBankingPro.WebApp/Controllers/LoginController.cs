@@ -14,6 +14,8 @@ public class LoginController(IAccountService accountService, IMapper mapper) : C
     private static readonly string[] WebRoles =
         [nameof(Roles.Administrador), nameof(Roles.Cajero), nameof(Roles.Cliente)];
 
+    // ---------------- Login (#5) ----------------
+
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -54,6 +56,63 @@ public class LoginController(IAccountService accountService, IMapper mapper) : C
     public async Task<IActionResult> Logout()
     {
         await accountService.LogoutAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ---------------- Restablecer contraseña (#7) ----------------
+
+    [HttpGet]
+    public IActionResult ForgotPassword() => View(new ForgotPasswordViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel viewModel)
+    {
+        if (!ModelState.IsValid)
+            return View(viewModel);
+
+        var request = mapper.Map<ForgotPasswordRequestDto>(viewModel);
+        request.ResetPasswordUrl = Url.Action(nameof(ResetPassword), "Login", null, Request.Scheme)!;
+
+        var result = await accountService.ForgotPasswordAsync(request);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View(viewModel);
+        }
+
+        TempData["SuccessMessage"] = result.Message;
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ResetPassword(string? token)
+    {
+        var validation = await accountService.ValidateResetPasswordTokenAsync(token ?? string.Empty);
+        if (!validation.Success)
+        {
+            TempData["ErrorMessage"] = validation.Error;
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(new ResetPasswordViewModel { Token = token! });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel viewModel)
+    {
+        if (!ModelState.IsValid)
+            return View(viewModel);
+
+        var result = await accountService.ResetPasswordAsync(mapper.Map<ResetPasswordRequestDto>(viewModel));
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View(viewModel);
+        }
+
+        TempData["SuccessMessage"] = result.Message;
         return RedirectToAction(nameof(Index));
     }
 
