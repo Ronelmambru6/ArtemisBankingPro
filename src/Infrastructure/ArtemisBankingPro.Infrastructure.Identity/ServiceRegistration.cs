@@ -1,7 +1,9 @@
+using ArtemisBankingPro.Core.Application.Interfaces.Services;
 using ArtemisBankingPro.Core.Domain.Settings;
 using ArtemisBankingPro.Infrastructure.Identity.Contexts;
 using ArtemisBankingPro.Infrastructure.Identity.Entities;
 using ArtemisBankingPro.Infrastructure.Identity.Seeds;
+using ArtemisBankingPro.Infrastructure.Identity.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +30,8 @@ public static class ServiceRegistration
             options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
             options.SlidingExpiration = true;
         });
+
+        services.AddScoped<IAccountService, AccountService>();
 
         return services;
     }

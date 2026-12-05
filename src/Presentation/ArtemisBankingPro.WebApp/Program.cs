@@ -30,9 +30,16 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+// Áreas por rol: /Administrador, /Cajero, /Cliente
+app.MapControllerRoute(
+        name: "areas",
+        pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+// El Login es la pantalla inicial de la aplicación.
 app.MapControllerRoute(
         name: "default",
-        pattern: "{controller=Home}/{action=Index}/{id?}")
+        pattern: "{controller=Login}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 await app.RunAsync();
