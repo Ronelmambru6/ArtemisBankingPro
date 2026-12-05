@@ -20,6 +20,7 @@ public static class ServiceRegistration
 
         services.AddIdentity<AppUser, IdentityRole>(ConfigureIdentityOptions)
             .AddEntityFrameworkStores<IdentityContext>()
+            .AddErrorDescriber<SpanishIdentityErrorDescriber>()
             .AddDefaultTokenProviders();
 
         services.ConfigureApplicationCookie(options =>
@@ -31,6 +32,7 @@ public static class ServiceRegistration
             options.SlidingExpiration = true;
         });
 
+        services.AddScoped<UserActionTokenService>();
         services.AddScoped<IAccountService, AccountService>();
 
         return services;
@@ -45,8 +47,11 @@ public static class ServiceRegistration
         services.AddIdentityCore<AppUser>(ConfigureIdentityOptions)
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<IdentityContext>()
+            .AddErrorDescriber<SpanishIdentityErrorDescriber>()
             .AddSignInManager()
             .AddDefaultTokenProviders();
+
+        services.AddScoped<UserActionTokenService>();
 
         services.AddOptions<JwtSettings>()
             .Bind(configuration.GetSection(JwtSettings.SectionName))

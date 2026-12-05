@@ -1,4 +1,6 @@
+using ArtemisBankingPro.Core.Application.Interfaces.Services;
 using ArtemisBankingPro.Core.Domain.Settings;
+using ArtemisBankingPro.Infrastructure.Shared.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +16,8 @@ public static class ServiceRegistration
                 "MailSettings:EmailFrom y MailSettings:SmtpHost son requeridos.")
             .Validate(s => s.SmtpPort > 0, "MailSettings:SmtpPort debe ser mayor que cero.")
             .ValidateOnStart();
+
+        services.AddTransient<IEmailService, EmailService>();
 
         return services;
     }

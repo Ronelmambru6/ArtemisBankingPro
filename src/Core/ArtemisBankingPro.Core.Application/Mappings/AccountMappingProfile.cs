@@ -9,5 +9,10 @@ public class AccountMappingProfile : Profile
     public AccountMappingProfile()
     {
         CreateMap<LoginViewModel, LoginRequestDto>();
+
+        CreateMap<ForgotPasswordViewModel, ForgotPasswordRequestDto>()
+            .ForMember(d => d.ResetPasswordUrl, o => o.Ignore()); // Lo arma el controlador
+
+        CreateMap<ResetPasswordViewModel, ResetPasswordRequestDto>();
     }
 }
