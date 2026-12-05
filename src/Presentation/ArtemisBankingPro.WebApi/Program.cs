@@ -15,6 +15,9 @@ builder.Services.AddSharedLayer(builder.Configuration);
 
 var app = builder.Build();
 
+await app.Services.RunIdentitySeedsAsync();
+await app.Services.RunPersistenceSeedsAsync();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -26,4 +29,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
