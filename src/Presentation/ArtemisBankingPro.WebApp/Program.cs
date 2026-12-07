@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Host.UseAbpSerilog("webapp");
+
 // Toda acción exige autenticación salvo las marcadas con [AllowAnonymous] (Login, Home, Error).
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AuthorizeFilter()));
 
@@ -13,22 +15,24 @@ builder.Services.AddApplicationLayer();
 builder.Services.AddPersistenceLayer(builder.Configuration);
 builder.Services.AddIdentityLayerForWebApp(builder.Configuration);
 builder.Services.AddSharedLayer(builder.Configuration);
+builder.Services.AddGlobalExceptionHandler();
 
 var app = builder.Build();
 
 await app.Services.RunIdentitySeedsAsync();
 await app.Services.RunPersistenceSeedsAsync();
 
+// Correlación, errores en Problem Details (RFC 7807) y registro de solicitudes con Serilog.
+app.UseGlobalErrorHandling();
+
 if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
-}
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseLogEnrichment();
 app.UseAuthorization();
 
 app.MapStaticAssets();
