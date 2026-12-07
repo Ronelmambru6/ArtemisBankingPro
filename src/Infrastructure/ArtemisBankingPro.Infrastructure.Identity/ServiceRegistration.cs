@@ -63,6 +63,7 @@ public static class ServiceRegistration
         services.AddScoped<UserActionTokenService>();
         services.AddScoped<JwtTokenService>();
         services.AddScoped<IApiAccountService, ApiAccountService>();
+        services.AddScoped<IUserService, UserService>();
 
         services.AddOptions<JwtSettings>()
             .Bind(configuration.GetSection(JwtSettings.SectionName))

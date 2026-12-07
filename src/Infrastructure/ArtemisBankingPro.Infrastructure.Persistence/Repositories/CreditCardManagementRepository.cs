@@ -78,6 +78,7 @@ public class CreditCardManagementRepository(ApplicationContext context) : ICredi
             .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
             .Select(x => new CardConsumptionRowDto
             {
+                Id = x.Id,
                 CreatedAt = x.CreatedAt,
                 Amount = x.Amount,
                 CommerceName = x.Commerce != null ? x.Commerce.Name : null,

@@ -77,6 +77,7 @@ public class SavingsAccountManagementRepository(ApplicationContext context, IPro
             .OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id)
             .Select(t => new AccountTransactionDto
             {
+                Id = t.Id,
                 CreatedAt = t.CreatedAt,
                 Amount = t.Amount,
                 Type = t.Type,
@@ -85,6 +86,44 @@ public class SavingsAccountManagementRepository(ApplicationContext context, IPro
                 Status = t.Status
             })
             .ToListAsync();
+
+    public Task<SavingsAccountDto?> GetByNumberAsync(string number) =>
+        context.SavingsAccounts.AsNoTracking()
+            .Where(a => a.Number == number)
+            .Select(a => new SavingsAccountDto
+            {
+                Id = a.Id,
+                Number = a.Number,
+                UserId = a.UserId,
+                Balance = a.Balance,
+                Type = a.Type,
+                Status = a.Status,
+                CreatedAt = a.CreatedAt
+            })
+            .FirstOrDefaultAsync();
+
+    public async Task<PagedResultDto<AccountTransactionDto>> GetTransactionsPagedAsync(int accountId, int page, int pageSize)
+    {
+        var query = context.Transactions.AsNoTracking().Where(t => t.SavingsAccountId == accountId);
+
+        var total = await query.CountAsync();
+        var data = await query
+            .OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(t => new AccountTransactionDto
+            {
+                Id = t.Id,
+                CreatedAt = t.CreatedAt,
+                Amount = t.Amount,
+                Type = t.Type,
+                Beneficiary = t.Beneficiary,
+                Origin = t.Origin,
+                Status = t.Status
+            })
+            .ToListAsync();
+
+        return new PagedResultDto<AccountTransactionDto> { Page = page, PageSize = pageSize, TotalRecords = total, Data = data };
+    }
 
     public async Task<string> CreateSecondaryAsync(string userId, decimal initialBalance, string adminId)
     {

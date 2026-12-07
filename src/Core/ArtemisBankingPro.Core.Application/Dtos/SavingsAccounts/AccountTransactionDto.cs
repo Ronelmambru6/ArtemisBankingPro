@@ -4,6 +4,7 @@ namespace ArtemisBankingPro.Core.Application.Dtos.SavingsAccounts;
 
 public class AccountTransactionDto
 {
+    public int Id { get; set; }
     public DateTime CreatedAt { get; set; }
     public decimal Amount { get; set; }
     public TransactionType Type { get; set; }

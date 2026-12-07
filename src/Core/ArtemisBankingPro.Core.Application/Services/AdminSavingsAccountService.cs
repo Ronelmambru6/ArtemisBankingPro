@@ -33,7 +33,7 @@ public class AdminSavingsAccountService(
     public const string NoPrincipalToReceiveMessage =
         "No es posible cancelar la cuenta porque el cliente no tiene una cuenta principal activa para recibir los fondos.";
 
-    public async Task<OperationResultDto<PagedResultDto<SavingsAccountDto>>> SearchAsync(SavingsAccountSearchDto search, int page)
+    public async Task<OperationResultDto<PagedResultDto<SavingsAccountDto>>> SearchAsync(SavingsAccountSearchDto search, int page, int pageSize = PageSize)
     {
         page = Math.Max(page, 1);
         string? userId = null;
@@ -67,7 +67,7 @@ public class AdminSavingsAccountService(
             _ => null
         };
 
-        var result = await repository.GetPagedAsync(userId, status, type, page, PageSize);
+        var result = await repository.GetPagedAsync(userId, status, type, page, pageSize);
         await FillClientNamesAsync(result.Data);
 
         return OperationResultDto<PagedResultDto<SavingsAccountDto>>.Ok(result);
@@ -123,6 +123,50 @@ public class AdminSavingsAccountService(
             number, clientId, adminId);
 
         return OperationResultDto.Ok($"Cuenta de ahorro {number} asignada correctamente.");
+    }
+
+    public async Task<OperationResultDto<SavingsAccountDto>> AssignSecondaryForApiAsync(
+        string? clientId, decimal? initialBalance, string adminId)
+    {
+        var validation = await ValidateClientForAssignmentAsync(clientId);
+        if (!validation.Success)
+            return OperationResultDto<SavingsAccountDto>.Fail(validation.Error!);
+
+        if (initialBalance is null or < 0)
+            return OperationResultDto<SavingsAccountDto>.Fail("El balance inicial no puede ser negativo.");
+
+        var number = await repository.CreateSecondaryAsync(clientId!, initialBalance.Value, adminId);
+        logger.LogInformation("Cuenta secundaria {AccountNumber} asignada al cliente {ClientId} por {AdminId}",
+            number, clientId, adminId);
+
+        var account = (await repository.GetByNumberAsync(number))!;
+        await FillClientNamesAsync([account]);
+        return OperationResultDto<SavingsAccountDto>.Ok(account);
+    }
+
+    public async Task<OperationResultDto<SavingsAccountTransactionsDto>> GetTransactionsPageAsync(
+        string accountNumber, int page, int pageSize)
+    {
+        var account = await repository.GetByNumberAsync(accountNumber);
+        if (account is null)
+            return OperationResultDto<SavingsAccountTransactionsDto>.Fail(AccountNotFoundMessage);
+
+        await FillClientNamesAsync([account]);
+
+        return OperationResultDto<SavingsAccountTransactionsDto>.Ok(new SavingsAccountTransactionsDto
+        {
+            Account = account,
+            Transactions = await repository.GetTransactionsPagedAsync(account.Id, Math.Max(page, 1), pageSize)
+        });
+    }
+
+    public async Task<OperationResultDto> CancelByNumberAsync(string accountNumber, string adminId)
+    {
+        var account = await repository.GetByNumberAsync(accountNumber);
+        if (account is null)
+            return OperationResultDto.Fail(AccountNotFoundMessage);
+
+        return await CancelAsync(account.Id, adminId);
     }
 
     public async Task<OperationResultDto<SavingsAccountDetailDto>> GetDetailAsync(int id)

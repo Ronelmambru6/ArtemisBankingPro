@@ -53,7 +53,7 @@ public class AdminCreditCardService(
 
     // ---------------- Listado ----------------
 
-    public async Task<OperationResultDto<PagedResultDto<CreditCardListItemDto>>> SearchAsync(CreditCardSearchDto search, int page)
+    public async Task<OperationResultDto<PagedResultDto<CreditCardListItemDto>>> SearchAsync(CreditCardSearchDto search, int page, int pageSize = PageSize)
     {
         page = Math.Max(page, 1);
         string? userId = null;
@@ -82,7 +82,7 @@ public class AdminCreditCardService(
 
         var activeFirst = byIdentification && status is null;
 
-        var result = await repository.GetPagedAsync(userId, status, activeFirst, page, PageSize);
+        var result = await repository.GetPagedAsync(userId, status, activeFirst, page, pageSize);
         await FillClientNamesAsync(result.Data);
 
         return OperationResultDto<PagedResultDto<CreditCardListItemDto>>.Ok(result);
@@ -133,14 +133,30 @@ public class AdminCreditCardService(
         return OperationResultDto<UserDto>.Ok(client);
     }
 
-    public async Task<OperationResultDto> AssignAsync(string? clientId, decimal? creditLimit, string adminId)
+    public async Task<OperationResultDto> AssignAsync(string? clientId, decimal? creditLimit, string adminId) =>
+        (await AssignCoreAsync(clientId, creditLimit, adminId)).Result;
+
+    public async Task<OperationResultDto<CreditCardListItemDto>> AssignForApiAsync(
+        string? clientId, decimal? creditLimit, string adminId)
+    {
+        var (result, created) = await AssignCoreAsync(clientId, creditLimit, adminId);
+        if (!result.Success)
+            return OperationResultDto<CreditCardListItemDto>.Fail(result.Error!);
+
+        var card = (await repository.GetByIdAsync(created!.Id))!;
+        await FillClientNamesAsync([card]);
+        return OperationResultDto<CreditCardListItemDto>.Ok(card, result.Message);
+    }
+
+    private async Task<(OperationResultDto Result, CreditCardCreatedDto? Created)> AssignCoreAsync(
+        string? clientId, decimal? creditLimit, string adminId)
     {
         var validation = await ValidateClientForAssignmentAsync(clientId);
         if (!validation.Success)
-            return OperationResultDto.Fail(validation.Error!);
+            return (OperationResultDto.Fail(validation.Error!), null);
 
         if (creditLimit is null or <= 0)
-            return OperationResultDto.Fail(InvalidCreditLimitMessage);
+            return (OperationResultDto.Fail(InvalidCreditLimitMessage), null);
 
         var client = validation.Data!;
         var created = await repository.CreateAsync(new NewCreditCardDto
@@ -165,10 +181,10 @@ public class AdminCreditCardService(
         catch (Exception ex)
         {
             logger.LogError(ex, "No se pudo enviar el correo de asignación de la tarjeta terminada en {LastFour}", created.LastFourDigits);
-            return new OperationResultDto { Success = true, Message = message, Error = CardEmailFailedMessage };
+            return (new OperationResultDto { Success = true, Message = message, Error = CardEmailFailedMessage }, created);
         }
 
-        return OperationResultDto.Ok(message);
+        return (OperationResultDto.Ok(message), created);
     }
 
     // ---------------- Detalles ----------------
