@@ -31,6 +31,7 @@ public static class ServiceRegistration
         services.AddScoped<ICashierService, CashierService>();
         services.AddScoped<IThirdPartyTransferService, ThirdPartyTransferService>();
         services.AddScoped<IBeneficiaryService, BeneficiaryService>();
+        services.AddScoped<ICashAdvanceService, CashAdvanceService>();
         services.AddScoped<IClientProductService, ClientProductService>();
 
         return services;
