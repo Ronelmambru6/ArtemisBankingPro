@@ -2,13 +2,16 @@ using ArtemisBankingPro.Core.Application;
 using ArtemisBankingPro.Infrastructure.Identity;
 using ArtemisBankingPro.Infrastructure.Persistence;
 using ArtemisBankingPro.Infrastructure.Shared;
+using ArtemisBankingPro.WebApi.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Host.UseAbpSerilog("webapi");
 
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddControllers(options =>
+    // Las validaciones las hace el ValidationBehavior (FluentValidation) con los mensajes del documento.
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+builder.Services.AddSwaggerDocumentation();
 
 builder.Services.AddApplicationLayer();
 builder.Services.AddPersistenceLayer(builder.Configuration);
@@ -24,15 +27,12 @@ app.UseGlobalErrorHandling();
 await app.Services.RunIdentitySeedsAsync();
 await app.Services.RunPersistenceSeedsAsync();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+app.UseSwaggerDocumentation();
 
 app.UseHttpsRedirection();
 
-// Cuando se agregue la autenticación JWT (UseAuthentication), debe ir antes de UseLogEnrichment
-// para que el usuario y el rol aparezcan en los logs.
+// UseAuthentication va antes de UseLogEnrichment para que el usuario y el rol aparezcan en los logs.
+app.UseAuthentication();
 app.UseLogEnrichment();
 app.UseAuthorization();
 
