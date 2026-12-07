@@ -1,0 +1,33 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+
+<div class="row">
+    <nav class="col-12 col-md-3 col-lg-2 mb-4">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action @Active("Home")"
+               asp-area="Administrador" asp-controller="Home" asp-action="Index">Home</a>
+            <a class="list-group-item list-group-item-action @Active("Users")"
+               asp-area="Administrador" asp-controller="Users" asp-action="Index">Gestión de usuarios</a>
+            <a class="list-group-item list-group-item-action @Active("Loans")"
+               asp-area="Administrador" asp-controller="Loans" asp-action="Index">Gestión de préstamos</a>
+            <a class="list-group-item list-group-item-action @Active("CreditCards")"
+               asp-area="Administrador" asp-controller="CreditCards" asp-action="Index">Gestión de tarjetas de crédito</a>
+            <a class="list-group-item list-group-item-action @Active("SavingsAccounts")"
+               asp-area="Administrador" asp-controller="SavingsAccounts" asp-action="Index">Gestión de cuentas de ahorro</a>
+        </div>
+        <form asp-area="" asp-controller="Login" asp-action="Logout" method="post" class="mt-2">
+            <button type="submit" class="btn btn-outline-danger w-100">Cerrar sesión</button>
+        </form>
+    </nav>
+
+    <section class="col-12 col-md-9 col-lg-10">
+        @RenderBody()
+    </section>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
