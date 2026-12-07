@@ -1,0 +1,48 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.ClientProducts.ClientCreditCardDetailViewModel
+@{
+    ViewData["Title"] = "Consumos de la tarjeta";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Tarjeta <span class="font-monospace">@Model.Card.MaskedNumber</span></h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver atrás</a>
+</div>
+
+<div class="card card-body shadow-sm mb-3">
+    <div class="row g-2">
+        <div class="col-sm-4"><span class="text-muted">Límite:</span> RD$ @Model.Card.CreditLimit.ToString("N2")</div>
+        <div class="col-sm-4"><span class="text-muted">Adeudado:</span> RD$ @Model.Card.Debt.ToString("N2")</div>
+        <div class="col-sm-4"><span class="text-muted">Expiración:</span> @Model.Card.Expiration</div>
+    </div>
+</div>
+
+@if (Model.Consumptions.Count == 0)
+{
+    <div class="alert alert-info">Esta tarjeta no tiene consumos registrados.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha del consumo</th>
+                    <th class="text-end">Monto consumido</th>
+                    <th>Comercio</th>
+                    <th>Estado del consumo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var consumption in Model.Consumptions)
+                {
+                    <tr>
+                        <td>@consumption.CreatedAt.ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td class="text-end">RD$ @consumption.Amount.ToString("N2")</td>
+                        <td>@consumption.Commerce</td>
+                        <td><span class="badge @(consumption.Status == "APROBADO" ? "text-bg-primary" : "text-bg-danger")">@consumption.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
