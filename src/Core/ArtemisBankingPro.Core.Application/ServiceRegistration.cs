@@ -1,4 +1,5 @@
 using System.Reflection;
+using ArtemisBankingPro.Core.Application.Behaviors;
 using ArtemisBankingPro.Core.Application.Interfaces.Services;
 using ArtemisBankingPro.Core.Application.Services;
 using FluentValidation;
@@ -13,7 +14,11 @@ public static class ServiceRegistration
         var assembly = Assembly.GetExecutingAssembly();
 
         services.AddAutoMapper(assembly);
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
         services.AddValidatorsFromAssembly(assembly);
 
         services.AddScoped(typeof(IGenericService<,,>), typeof(GenericService<,,>));

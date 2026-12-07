@@ -4,6 +4,7 @@ using ArtemisBankingPro.Infrastructure.Identity.Contexts;
 using ArtemisBankingPro.Infrastructure.Identity.Entities;
 using ArtemisBankingPro.Infrastructure.Identity.Seeds;
 using ArtemisBankingPro.Infrastructure.Identity.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -59,6 +60,8 @@ public static class ServiceRegistration
             .AddDefaultTokenProviders();
 
         services.AddScoped<UserActionTokenService>();
+        services.AddScoped<JwtTokenService>();
+        services.AddScoped<IApiAccountService, ApiAccountService>();
 
         services.AddOptions<JwtSettings>()
             .Bind(configuration.GetSection(JwtSettings.SectionName))
@@ -69,6 +72,10 @@ public static class ServiceRegistration
             .Validate(s => s.DurationInMinutes > 0,
                 "JwtSettings:DurationInMinutes debe ser mayor que cero.")
             .ValidateOnStart();
+
+        // Autenticación JWT Bearer: la validación y las respuestas 401/403 se configuran en ConfigureJwtBearerOptions.
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.ConfigureOptions<ConfigureJwtBearerOptions>();
 
         return services;
     }

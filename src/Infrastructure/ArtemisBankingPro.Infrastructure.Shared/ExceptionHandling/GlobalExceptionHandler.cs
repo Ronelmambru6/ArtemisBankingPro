@@ -28,6 +28,8 @@ public class GlobalExceptionHandler(
             var problem = exception switch
             {
                 ValidationException validation => BuildValidationProblem(validation),
+                UnauthorizedException unauthorized => Create(StatusCodes.Status401Unauthorized, "No autenticado", unauthorized.Message),
+                ForbiddenException forbidden => Create(StatusCodes.Status403Forbidden, "Acceso denegado", forbidden.Message),
                 NotFoundException notFound => Create(StatusCodes.Status404NotFound, "Recurso no encontrado", notFound.Message),
                 ConflictException conflict => Create(StatusCodes.Status409Conflict, "Conflicto con el estado actual", conflict.Message),
                 BusinessException business => Create(StatusCodes.Status400BadRequest, "Regla de negocio incumplida", business.Message),
@@ -78,6 +80,8 @@ public class GlobalExceptionHandler(
     private static string TypeFor(int status) => status switch
     {
         StatusCodes.Status400BadRequest => "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+        StatusCodes.Status401Unauthorized => "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+        StatusCodes.Status403Forbidden => "https://tools.ietf.org/html/rfc9110#section-15.5.4",
         StatusCodes.Status404NotFound => "https://tools.ietf.org/html/rfc9110#section-15.5.5",
         StatusCodes.Status409Conflict => "https://tools.ietf.org/html/rfc9110#section-15.5.10",
         _ => "https://tools.ietf.org/html/rfc9110#section-15.6.1"
