@@ -18,4 +18,14 @@ public interface IAccountService
 
     /// <summary>Cambia la contraseña, marca el token como utilizado y reactiva la cuenta.</summary>
     Task<OperationResultDto> ResetPasswordAsync(ResetPasswordRequestDto request);
+
+    /// <summary>
+    /// Genera el token de activación (único, de un solo uso y asociado al usuario) y envía el enlace
+    /// por correo. Se invoca al crear un usuario. <paramref name="activationUrl"/> es la URL absoluta de
+    /// la acción de activación; el servicio le agrega ?token=...
+    /// </summary>
+    Task<OperationResultDto> SendActivationEmailAsync(string userId, string activationUrl);
+
+    /// <summary>Valida el token de activación, activa la cuenta y lo marca como utilizado.</summary>
+    Task<OperationResultDto> ActivateAccountAsync(string token);
 }

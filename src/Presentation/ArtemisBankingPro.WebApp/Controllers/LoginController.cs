@@ -116,6 +116,21 @@ public class LoginController(IAccountService accountService, IMapper mapper) : C
         return RedirectToAction(nameof(Index));
     }
 
+    // ---------------- Activación de cuenta (#6) ----------------
+
+    [HttpGet]
+    public async Task<IActionResult> Activate(string? token)
+    {
+        var result = await accountService.ActivateAccountAsync(token ?? string.Empty);
+
+        if (result.Success)
+            TempData["SuccessMessage"] = result.Message;
+        else
+            TempData["ErrorMessage"] = result.Error;
+
+        return RedirectToAction(nameof(Index));
+    }
+
     // Cada rol tiene su área: /Administrador, /Cajero, /Cliente
     private IActionResult RedirectToRoleHome(string role) =>
         RedirectToAction("Index", "Home", new { area = role });
