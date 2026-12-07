@@ -1,0 +1,38 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.CreditCards.AssignCreditCardViewModel
+@{
+    ViewData["Title"] = "Asignar tarjeta de crédito";
+}
+
+<h1 class="h3 mb-1">Asignar tarjeta de crédito</h1>
+<p class="text-muted mb-3">Paso 2 de 2: configure la tarjeta.</p>
+
+<div class="card card-body shadow-sm mb-3">
+    <div><span class="text-muted">Cliente:</span> <strong>@Model.ClientName</strong></div>
+    <div><span class="text-muted">Cédula:</span> @Model.ClientIdentification</div>
+</div>
+
+<form asp-action="Assign" method="post" novalidate class="card card-body shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input asp-for="ClientId" type="hidden" />
+    <input asp-for="ClientName" type="hidden" />
+    <input asp-for="ClientIdentification" type="hidden" />
+
+    <div class="col-md-6">
+        <label asp-for="CreditLimit" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">RD$</span>
+            <input asp-for="CreditLimit" type="number" step="0.01" min="0" class="form-control" placeholder="0.00" />
+        </div>
+        <div class="form-text">La deuda de la tarjeta iniciará en RD$0.00.</div>
+        <span asp-validation-for="CreditLimit" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <a asp-action="SelectClient" class="btn btn-outline-secondary">Volver atrás</a>
+        <button type="submit" class="btn btn-primary">Asignar</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

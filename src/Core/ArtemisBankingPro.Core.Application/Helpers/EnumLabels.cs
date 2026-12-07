@@ -27,6 +27,9 @@ public static class EnumLabels
     public static string ToLabel(this LoanStatus status) =>
         status == LoanStatus.Active ? "Activo" : "Completado";
 
+    public static string ToLabel(this CreditCardStatus status) =>
+        status == CreditCardStatus.Active ? "Activa" : "Cancelada";
+
     public static string ToLabel(this ConsumptionStatus status) =>
         status == ConsumptionStatus.Approved ? "APROBADO" : "RECHAZADO";
 
