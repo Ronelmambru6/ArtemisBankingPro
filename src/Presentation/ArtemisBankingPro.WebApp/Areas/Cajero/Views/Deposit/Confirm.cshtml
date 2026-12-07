@@ -1,0 +1,33 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Cashier.CashierOperationConfirmationViewModel
+@{
+    ViewData["Title"] = "Confirmar depósito";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3 text-center">Confirmar depósito</h1>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-5">Titular de la cuenta</dt>
+                    <dd class="col-sm-7">@Model.HolderName</dd>
+                    <dt class="col-sm-5">Número de cuenta destino</dt>
+                    <dd class="col-sm-7 font-monospace">@Model.AccountNumber</dd>
+                    <dt class="col-sm-5">Monto a depositar</dt>
+                    <dd class="col-sm-7">RD$ @Model.Amount.ToString("N2")</dd>
+                </dl>
+
+                <p class="fs-5 text-center">¿Está seguro que desea realizar este depósito?</p>
+
+                <form asp-action="Confirm" method="post" class="d-flex justify-content-center gap-2">
+                    <input asp-for="AccountNumber" type="hidden" />
+                    <input asp-for="HolderName" type="hidden" />
+                    <input asp-for="Amount" type="hidden" />
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Confirmar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

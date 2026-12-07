@@ -39,6 +39,7 @@ public static class ServiceRegistration
         services.AddScoped<ISavingsAccountManagementRepository, SavingsAccountManagementRepository>();
         services.AddScoped<ILoanManagementRepository, LoanManagementRepository>();
         services.AddScoped<ICreditCardManagementRepository, CreditCardManagementRepository>();
+        services.AddScoped<ICashierRepository, CashierRepository>();
 
         return services;
     }
