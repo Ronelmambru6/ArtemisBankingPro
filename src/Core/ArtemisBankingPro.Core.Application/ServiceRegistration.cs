@@ -38,6 +38,7 @@ public static class ServiceRegistration
         services.AddScoped<IThirdPartyTransferService, ThirdPartyTransferService>();
         services.AddScoped<IBeneficiaryService, BeneficiaryService>();
         services.AddScoped<IClientProductService, ClientProductService>();
+        services.AddScoped<IOwnTransferService, OwnTransferService>();
 
         return services;
     }
