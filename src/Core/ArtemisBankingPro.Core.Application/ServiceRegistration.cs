@@ -29,6 +29,7 @@ public static class ServiceRegistration
         services.AddScoped<IAdminLoanService, AdminLoanService>();
         services.AddScoped<IAdminCreditCardService, AdminCreditCardService>();
         services.AddScoped<ICashierService, CashierService>();
+        services.AddScoped<IThirdPartyTransferService, ThirdPartyTransferService>();
         services.AddScoped<IClientProductService, ClientProductService>();
 
         return services;

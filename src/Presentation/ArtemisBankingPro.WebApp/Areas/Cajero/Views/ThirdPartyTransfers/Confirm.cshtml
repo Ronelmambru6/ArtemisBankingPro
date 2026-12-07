@@ -1,0 +1,39 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Cashier.ThirdPartyTransferConfirmationViewModel
+@{
+    ViewData["Title"] = "Confirmar transacción";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3 text-center">Confirmar transacción</h1>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-5">Titular de la cuenta origen</dt>
+                    <dd class="col-sm-7">@Model.OriginHolderName</dd>
+                    <dt class="col-sm-5">Número de cuenta origen</dt>
+                    <dd class="col-sm-7 font-monospace">@Model.OriginAccountNumber</dd>
+                    <dt class="col-sm-5">Titular de la cuenta destino</dt>
+                    <dd class="col-sm-7">@Model.DestinationHolderName</dd>
+                    <dt class="col-sm-5">Número de cuenta destino</dt>
+                    <dd class="col-sm-7 font-monospace">@Model.DestinationAccountNumber</dd>
+                    <dt class="col-sm-5">Monto de la transacción</dt>
+                    <dd class="col-sm-7">RD$ @Model.Amount.ToString("N2")</dd>
+                </dl>
+
+                <p class="fs-5 text-center">¿Está seguro de que desea realizar esta transacción?</p>
+
+                <form asp-action="Confirm" method="post" class="d-flex justify-content-center gap-2">
+                    <input asp-for="OriginAccountNumber" type="hidden" />
+                    <input asp-for="OriginHolderName" type="hidden" />
+                    <input asp-for="DestinationAccountNumber" type="hidden" />
+                    <input asp-for="DestinationHolderName" type="hidden" />
+                    <input asp-for="Amount" type="hidden" />
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Confirmar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

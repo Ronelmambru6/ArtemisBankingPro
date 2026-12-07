@@ -10,5 +10,6 @@ public class CashierMappingProfile : Profile
     {
         CreateMap<CashierIndicatorsDto, CashierHomeViewModel>();
         CreateMap<CashierOperationPreviewDto, CashierOperationConfirmationViewModel>();
+        CreateMap<ThirdPartyTransferPreviewDto, ThirdPartyTransferConfirmationViewModel>();
     }
 }
