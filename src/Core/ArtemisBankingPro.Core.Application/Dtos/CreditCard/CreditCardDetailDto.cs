@@ -10,6 +10,7 @@ public class CreditCardDetailDto
 
 public class CardConsumptionRowDto
 {
+    public int Id { get; set; }
     public DateTime CreatedAt { get; set; }
     public decimal Amount { get; set; }
 

@@ -16,6 +16,11 @@ public interface ISavingsAccountManagementRepository
     Task<SavingsAccountDto?> GetByIdAsync(int id);
     Task<IReadOnlyList<AccountTransactionDto>> GetTransactionsAsync(int accountId);
 
+    Task<SavingsAccountDto?> GetByNumberAsync(string number);
+
+    /// <summary>Transacciones de la cuenta, de la más reciente a la más antigua, paginadas.</summary>
+    Task<PagedResultDto<AccountTransactionDto>> GetTransactionsPagedAsync(int accountId, int page, int pageSize);
+
     Task<string> CreateSecondaryAsync(string userId, decimal initialBalance, string adminId);
 
     /// <summary>Transfiere el balance a la principal (DÉBITO + CRÉDITO), deja la cuenta en 0 y la cancela.</summary>
