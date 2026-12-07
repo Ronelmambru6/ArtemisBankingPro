@@ -2,6 +2,7 @@ using ArtemisBankingPro.Core.Application.Interfaces.Repositories;
 using ArtemisBankingPro.Infrastructure.Persistence.Contexts;
 using ArtemisBankingPro.Infrastructure.Persistence.Repositories;
 using ArtemisBankingPro.Infrastructure.Persistence.Seeds;
+using ArtemisBankingPro.Infrastructure.Persistence.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +31,13 @@ public static class ServiceRegistration
         services.AddScoped<IBeneficiaryRepository, BeneficiaryRepository>();
         services.AddScoped<ICommerceRepository, CommerceRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddScoped<IProductNumberGenerator, ProductNumberGenerator>();
+        services.AddScoped<IDashboardRepository, DashboardRepository>();
+        services.AddScoped<IClientProductRepository, ClientProductRepository>();
+        services.AddScoped<IPrincipalAccountRepository, PrincipalAccountRepository>();
+        services.AddScoped<ISavingsAccountManagementRepository, SavingsAccountManagementRepository>();
+        services.AddScoped<ILoanManagementRepository, LoanManagementRepository>();
 
         return services;
     }
