@@ -9,6 +9,7 @@ public class BeneficiaryMappingProfile : Profile
     {
         CreateMap<Domain.Entities.Beneficiary, BeneficiaryDto>()
             .ForMember(d => d.AccountNumber, o => o.MapFrom(s => s.SavingsAccount.Number))
-            .ForMember(d => d.AccountOwnerId, o => o.MapFrom(s => s.SavingsAccount.UserId));
+            .ForMember(d => d.AccountOwnerId, o => o.MapFrom(s => s.SavingsAccount.UserId))
+            .ForMember(d => d.AccountStatus, o => o.MapFrom(s => s.SavingsAccount.Status));
     }
 }
