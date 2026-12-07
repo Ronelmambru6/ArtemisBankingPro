@@ -1,25 +1,35 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using ArtemisBankingPro.Core.Domain.Constants;
+using ArtemisBankingPro.Core.Domain.Enums;
 using ArtemisBankingPro.WebApp.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ArtemisBankingPro.WebApp.Controllers;
 
-public class HomeController : Controller
+[AllowAnonymous]
+public class HomeController(ILogger<HomeController> logger) : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private static readonly string[] WebRoles =
+        [nameof(Roles.Administrador), nameof(Roles.Cajero), nameof(Roles.Cliente)];
 
-    public HomeController(ILogger<HomeController> logger)
-    {
-        _logger = logger;
-    }
+    /// <summary>No hay página pública: el Login decide (o envía al Home del rol si ya hay sesión).</summary>
+    public IActionResult Index() => RedirectToAction("Index", "Login");
 
-    public IActionResult Index()
+    /// <summary>Pantalla de Acceso denegado: usuario autenticado en una sección que no es de su rol.</summary>
+    public IActionResult AccessDenied(string? returnUrl)
     {
-        return View();
-    }
+        var role = User.Identity?.IsAuthenticated == true ? WebRoles.FirstOrDefault(User.IsInRole) : null;
 
-    public IActionResult Privacy()
-    {
+        if (User.Identity?.IsAuthenticated == true)
+            logger.LogWarning("Acceso denegado: {UserName} intentó acceder a {Path}", User.Identity.Name, returnUrl);
+
+        // Enlace de regreso: Home del rol, o Login si no hay sesión.
+        ViewData["HomeUrl"] = role is not null
+            ? Url.Action("Index", "Home", new { area = role })
+            : Url.Action("Index", "Login", new { area = "" });
+        ViewData["Message"] = SecurityMessages.AccessDenied;
+
         return View();
     }
 

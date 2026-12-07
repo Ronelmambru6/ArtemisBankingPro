@@ -27,9 +27,16 @@ public static class ServiceRegistration
         {
             options.LoginPath = "/Login";
             options.LogoutPath = "/Login/Logout";
-            options.AccessDeniedPath = "/Home/AccessDenied"; // Pantalla del issue #8
+            options.AccessDeniedPath = "/Home/AccessDenied";
             options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
             options.SlidingExpiration = true;
+
+            // No autenticado en ruta protegida → Login; el Login muestra el mensaje del documento.
+            options.Events.OnRedirectToLogin = context =>
+            {
+                context.Response.Redirect("/Login?unauthorized=true");
+                return Task.CompletedTask;
+            };
         });
 
         services.AddScoped<UserActionTokenService>();
