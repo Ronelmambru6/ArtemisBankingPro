@@ -1,0 +1,84 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.Users.CreateUserViewModel
+@{
+    ViewData["Title"] = "Crear usuario";
+}
+
+<h1 class="h3 mb-3">Crear usuario</h1>
+
+<form asp-action="Create" method="post" novalidate class="card card-body shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" />
+            <span asp-validation-for="FirstName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" />
+            <span asp-validation-for="LastName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Identification" class="form-label"></label>
+            <input asp-for="Identification" class="form-control" />
+            <span asp-validation-for="Identification" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="UserName" class="form-label"></label>
+            <input asp-for="UserName" class="form-control" autocomplete="off" />
+            <span asp-validation-for="UserName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Role" class="form-label"></label>
+            <select asp-for="Role" class="form-select" id="roleSelect">
+                <option value="">Seleccione...</option>
+                <option value="Administrador">Administrador</option>
+                <option value="Cajero">Cajero</option>
+                <option value="Cliente">Cliente</option>
+            </select>
+            <span asp-validation-for="Role" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6" id="initialAmountGroup">
+            <label asp-for="InitialAmount" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text">RD$</span>
+                <input asp-for="InitialAmount" type="number" step="0.01" min="0" class="form-control" placeholder="0.00" />
+            </div>
+            <span asp-validation-for="InitialAmount" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver atrás</a>
+        <button type="submit" class="btn btn-primary">Crear usuario</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const role = document.getElementById('roleSelect');
+            const group = document.getElementById('initialAmountGroup');
+            const toggle = () => group.classList.toggle('d-none', role.value !== 'Cliente');
+            role.addEventListener('change', toggle);
+            toggle();
+        })();
+    </script>
+}
