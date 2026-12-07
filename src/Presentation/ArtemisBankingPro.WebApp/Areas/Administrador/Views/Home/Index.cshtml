@@ -1,6 +1,37 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.Dashboard.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Inicio - Administrador";
+    ViewData["Title"] = "Home - Administrador";
+
+    var cards = new (string Title, string Value, string Hint)[]
+    {
+        ("Total de transacciones históricas", Model.TotalTransactions.ToString("N0"), "Desde el inicio del sistema"),
+        ("Transacciones del día", Model.TodayTransactions.ToString("N0"), DateTime.Today.ToString("dd/MM/yyyy")),
+        ("Total de pagos históricos", Model.TotalPayments.ToString("N0"), "Tarjetas y préstamos"),
+        ("Pagos del día", Model.TodayPayments.ToString("N0"), DateTime.Today.ToString("dd/MM/yyyy")),
+        ("Clientes activos", Model.ActiveClients.ToString("N0"), "Usuarios con rol Cliente"),
+        ("Clientes inactivos", Model.InactiveClients.ToString("N0"), "Usuarios con rol Cliente"),
+        ("Total de productos financieros", Model.TotalFinancialProducts.ToString("N0"), "Cuentas, préstamos y tarjetas activos"),
+        ("Préstamos vigentes", Model.ActiveLoans.ToString("N0"), "Préstamos activos"),
+        ("Tarjetas de crédito activas", Model.ActiveCreditCards.ToString("N0"), "No incluye canceladas"),
+        ("Cuentas de ahorro activas", Model.ActiveSavingsAccounts.ToString("N0"), "Principales y secundarias"),
+        ("Monto promedio de deuda por cliente", $"RD$ {Model.AverageDebtPerClient:N2}", "Clientes activos")
+    };
 }
 
-<h1 class="h3">Bienvenido, @User.Identity?.Name</h1>
-<p class="text-muted">Panel principal del Administrador.</p>
+<h1 class="h3 mb-1">Panel del administrador</h1>
+<p class="text-muted mb-4">Bienvenido, @User.Identity?.Name</p>
+
+<div class="row g-3">
+    @foreach (var card in cards)
+    {
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">@card.Title</div>
+                    <div class="fs-3 fw-semibold">@card.Value</div>
+                    <div class="text-muted small">@card.Hint</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
