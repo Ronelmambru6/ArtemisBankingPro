@@ -39,6 +39,16 @@ public class AccountService(
     public const string PasswordResetSuccessMessage =
         "Su contraseña ha sido restablecida correctamente. Ya puede iniciar sesión.";
 
+    // ---- Activación de cuenta (#6) ----
+    public const string ActivationSuccessMessage = "Su cuenta ha sido activada correctamente. Ya puede iniciar sesión.";
+    public const string ActivationTokenInvalidMessage = "El enlace de activación no es válido.";
+    public const string ActivationTokenUsedMessage = "Este enlace de activación ya fue utilizado.";
+    public const string ActivationUserNotFoundMessage = "No se encontró el usuario al que se le enviará el enlace de activación.";
+    public const string ActivationNoEmailMessage =
+        "El usuario no tiene un correo electrónico registrado. No es posible enviar el enlace de activación.";
+    public const string ActivationEmailFailedMessage =
+        "No fue posible enviar el correo de activación. Intente nuevamente más tarde.";
+
     public static readonly string[] WebRoles =
         [nameof(Roles.Administrador), nameof(Roles.Cajero), nameof(Roles.Cliente)];
 
@@ -163,6 +173,63 @@ public class AccountService(
         return OperationResultDto.Ok(PasswordResetSuccessMessage);
     }
 
+    public async Task<OperationResultDto> SendActivationEmailAsync(string userId, string activationUrl)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user is null)
+            return OperationResultDto.Fail(ActivationUserNotFoundMessage);
+
+        if (string.IsNullOrWhiteSpace(user.Email))
+            return OperationResultDto.Fail(ActivationNoEmailMessage);
+
+        // Token único, asociado al usuario y sin vencimiento. Crear uno nuevo invalida los pendientes.
+        var token = await tokenService.CreateAsync(user.Id, UserTokenType.AccountActivation);
+        await tokenService.SaveChangesAsync();
+
+        var link = $"{activationUrl}?token={Uri.EscapeDataString(token)}";
+        try
+        {
+            await emailService.SendAsync(BuildActivationEmail(user, link));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo enviar el correo de activación a {UserName}", user.UserName);
+            var created = await tokenService.ValidateAsync(token, UserTokenType.AccountActivation);
+            if (created.Token is not null)
+            {
+                UserActionTokenService.Revoke(created.Token);
+                await tokenService.SaveChangesAsync();
+            }
+            return OperationResultDto.Fail(ActivationEmailFailedMessage);
+        }
+
+        logger.LogInformation("Enlace de activación enviado a {UserName}", user.UserName);
+        return OperationResultDto.Ok();
+    }
+
+    public async Task<OperationResultDto> ActivateAccountAsync(string token)
+    {
+        var validation = await tokenService.ValidateAsync(token, UserTokenType.AccountActivation);
+        if (validation.Status != TokenValidationStatus.Valid)
+        {
+            logger.LogWarning("Activación rechazada: token {Status}", validation.Status);
+            return OperationResultDto.Fail(ActivationMessageFor(validation.Status));
+        }
+
+        var tokenEntity = validation.Token!;
+        var user = tokenEntity.User;
+
+        UserActionTokenService.MarkAsUsed(tokenEntity);
+        user.IsActive = true;
+        user.EmailConfirmed = true;
+        var update = await userManager.UpdateAsync(user); // Guarda también el token (mismo contexto)
+        if (!update.Succeeded)
+            return OperationResultDto.Fail(string.Join(" ", update.Errors.Select(e => e.Description)));
+
+        logger.LogInformation("Cuenta activada para {UserName}", user.UserName);
+        return OperationResultDto.Ok(ActivationSuccessMessage);
+    }
+
     private async Task<string?> GetWebRoleAsync(AppUser user)
     {
         var roles = await userManager.GetRolesAsync(user);
@@ -175,6 +242,33 @@ public class AccountService(
         TokenValidationStatus.Used => ResetTokenUsedMessage,
         _ => ResetTokenInvalidMessage
     };
+
+    // Los tokens de activación no vencen, por eso "vencido" no se distingue de "no válido".
+    private static string ActivationMessageFor(TokenValidationStatus status) => status switch
+    {
+        TokenValidationStatus.Used => ActivationTokenUsedMessage,
+        _ => ActivationTokenInvalidMessage
+    };
+
+    private static EmailRequestDto BuildActivationEmail(AppUser user, string link)
+    {
+        var name = WebUtility.HtmlEncode(user.FullName);
+        var href = WebUtility.HtmlEncode(link);
+
+        return new EmailRequestDto
+        {
+            To = user.Email!,
+            Subject = "Activación de cuenta",
+            Body = $"""
+                <p>Hola {name},</p>
+                <p>Se ha creado una cuenta para usted en Artemis Banking Pro.</p>
+                <p>Para activarla, haga clic en el siguiente enlace:</p>
+                <p><a href="{href}">{href}</a></p>
+                <p>Este enlace solo puede utilizarse una vez.</p>
+                <p>Si usted no esperaba este mensaje, ignórelo.</p>
+                """
+        };
+    }
 
     private static EmailRequestDto BuildResetEmail(AppUser user, string link)
     {
