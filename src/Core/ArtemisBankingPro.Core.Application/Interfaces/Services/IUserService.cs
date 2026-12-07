@@ -26,4 +26,14 @@ public interface IUserService
 
     /// <summary>Genera el token de activación (un solo uso) y lo guarda. Devuelve el token para el enlace.</summary>
     Task<string> CreateActivationTokenAsync(string userId);
+
+    // Gestión de cuentas de ahorro (#15) y demás módulos de productos
+    /// <summary>Cliente (rol Cliente) con esa cédula, activo o inactivo.</summary>
+    Task<UserDto?> GetClientByIdentificationAsync(string identification);
+
+    /// <summary>Clientes activos; si se indica cédula, filtra por coincidencia parcial.</summary>
+    Task<IReadOnlyList<UserDto>> GetActiveClientsAsync(string? identification);
+
+    /// <summary>Nombre y apellido por Id de usuario.</summary>
+    Task<IReadOnlyDictionary<string, string>> GetFullNamesAsync(IReadOnlyCollection<string> userIds);
 }

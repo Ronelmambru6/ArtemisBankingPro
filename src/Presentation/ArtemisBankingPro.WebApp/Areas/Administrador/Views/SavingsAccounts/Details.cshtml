@@ -1,0 +1,57 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.SavingsAccounts.SavingsAccountDetailViewModel
+@{
+    ViewData["Title"] = $"Cuenta {Model.Number}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Cuenta <span class="font-monospace">@Model.Number</span></h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver atrás</a>
+</div>
+
+<div class="card card-body shadow-sm mb-3">
+    <div class="row">
+        <div class="col-sm-6 col-lg-3"><span class="text-muted">Cliente:</span> @Model.ClientName</div>
+        <div class="col-sm-6 col-lg-3"><span class="text-muted">Balance:</span> RD$ @Model.Balance.ToString("N2")</div>
+        <div class="col-sm-6 col-lg-3"><span class="text-muted">Tipo:</span> @Model.Type</div>
+        <div class="col-sm-6 col-lg-3"><span class="text-muted">Estado:</span> @Model.Status</div>
+    </div>
+</div>
+
+@if (Model.Transactions.Count == 0)
+{
+    <div class="alert alert-info">Esta cuenta no tiene transacciones registradas.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha de la transacción</th>
+                    <th class="text-end">Monto</th>
+                    <th>Tipo de transacción</th>
+                    <th>Beneficiario</th>
+                    <th>Origen</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tx in Model.Transactions)
+                {
+                    <tr>
+                        <td>@tx.CreatedAt.ToString("dd/MM/yyyy hh:mm tt")</td>
+                        <td class="text-end">RD$ @tx.Amount.ToString("N2")</td>
+                        <td>
+                            <span class="badge @(tx.Type == "CRÉDITO" ? "text-bg-success" : "text-bg-warning")">@tx.Type</span>
+                        </td>
+                        <td>@tx.Beneficiary</td>
+                        <td>@tx.Origin</td>
+                        <td>
+                            <span class="badge @(tx.Status == "APROBADA" ? "text-bg-primary" : "text-bg-danger")">@tx.Status</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

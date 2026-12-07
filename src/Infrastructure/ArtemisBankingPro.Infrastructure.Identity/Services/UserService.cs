@@ -217,6 +217,46 @@ public class UserService(
         return token;
     }
 
+    // ---------------- Cuentas de ahorro (#15) y productos ----------------
+
+    public async Task<UserDto?> GetClientByIdentificationAsync(string identification)
+    {
+        var user = await ClientsQuery().FirstOrDefaultAsync(u => u.Identification == identification);
+        return user is null ? null : ToDto(user, ClientRole);
+    }
+
+    public async Task<IReadOnlyList<UserDto>> GetActiveClientsAsync(string? identification)
+    {
+        var query = ClientsQuery().Where(u => u.IsActive);
+        if (!string.IsNullOrWhiteSpace(identification))
+            query = query.Where(u => u.Identification.Contains(identification));
+
+        var users = await query
+            .OrderBy(u => u.FirstName).ThenBy(u => u.LastName)
+            .ToListAsync();
+
+        return users.Select(u => ToDto(u, ClientRole)).ToList();
+    }
+
+    public async Task<IReadOnlyDictionary<string, string>> GetFullNamesAsync(IReadOnlyCollection<string> userIds)
+    {
+        if (userIds.Count == 0)
+            return new Dictionary<string, string>();
+
+        return await context.Users.AsNoTracking()
+            .Where(u => userIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.FirstName + " " + u.LastName);
+    }
+
+    private static readonly string ClientRole = nameof(Roles.Cliente);
+
+    private IQueryable<AppUser> ClientsQuery() =>
+        from user in context.Users.AsNoTracking()
+        join userRole in context.UserRoles on user.Id equals userRole.UserId
+        join role in context.Roles on userRole.RoleId equals role.Id
+        where role.Name == ClientRole
+        select user;
+
     private static UserDto ToDto(AppUser user, string role) => new()
     {
         Id = user.Id,
