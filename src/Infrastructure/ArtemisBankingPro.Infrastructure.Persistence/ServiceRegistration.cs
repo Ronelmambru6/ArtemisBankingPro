@@ -1,4 +1,6 @@
+using ArtemisBankingPro.Core.Application.Interfaces.Repositories;
 using ArtemisBankingPro.Infrastructure.Persistence.Contexts;
+using ArtemisBankingPro.Infrastructure.Persistence.Repositories;
 using ArtemisBankingPro.Infrastructure.Persistence.Seeds;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -18,6 +20,16 @@ public static class ServiceRegistration
         services.AddDbContext<ApplicationContext>(options =>
             options.UseSqlServer(connectionString,
                 sql => sql.MigrationsAssembly(typeof(ApplicationContext).Assembly.FullName)));
+
+        // Repositorios: genérico para cualquier entidad + uno específico por módulo.
+        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+        services.AddScoped<ISavingsAccountRepository, SavingsAccountRepository>();
+        services.AddScoped<ILoanRepository, LoanRepository>();
+        services.AddScoped<ICreditCardRepository, CreditCardRepository>();
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
+        services.AddScoped<IBeneficiaryRepository, BeneficiaryRepository>();
+        services.AddScoped<ICommerceRepository, CommerceRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }

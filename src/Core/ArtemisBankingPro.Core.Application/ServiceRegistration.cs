@@ -1,4 +1,6 @@
 using System.Reflection;
+using ArtemisBankingPro.Core.Application.Interfaces.Services;
+using ArtemisBankingPro.Core.Application.Services;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +15,8 @@ public static class ServiceRegistration
         services.AddAutoMapper(assembly);
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);
+
+        services.AddScoped(typeof(IGenericService<,,>), typeof(GenericService<,,>));
 
         return services;
     }
