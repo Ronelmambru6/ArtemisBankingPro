@@ -23,6 +23,12 @@ public static class ServiceRegistration
 
         services.AddScoped(typeof(IGenericService<,,>), typeof(GenericService<,,>));
 
+        services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+        services.AddScoped<IAdminUserService, AdminUserService>();
+        services.AddScoped<IAdminSavingsAccountService, AdminSavingsAccountService>();
+        services.AddScoped<IAdminLoanService, AdminLoanService>();
+        services.AddScoped<IClientProductService, ClientProductService>();
+
         return services;
     }
 }

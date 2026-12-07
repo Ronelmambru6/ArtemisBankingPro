@@ -1,0 +1,50 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Loans.LoanDetailViewModel
+@{
+    ViewData["Title"] = $"Préstamo {Model.Number}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Préstamo <span class="font-monospace">@Model.Number</span></h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver atrás</a>
+</div>
+
+<div class="card card-body shadow-sm mb-3">
+    <div class="row g-2">
+        <div class="col-sm-6 col-lg-4"><span class="text-muted">Número de préstamo:</span> @Model.Number</div>
+        <div class="col-sm-6 col-lg-4"><span class="text-muted">Cliente:</span> @Model.ClientName</div>
+        <div class="col-sm-6 col-lg-4"><span class="text-muted">Monto aprobado:</span> RD$ @Model.Amount.ToString("N2")</div>
+        <div class="col-sm-6 col-lg-4"><span class="text-muted">Tasa de interés anual:</span> @Model.AnnualInterestRate.ToString("0.##")%</div>
+        <div class="col-sm-6 col-lg-4"><span class="text-muted">Plazo:</span> @Model.TermInMonths meses</div>
+        <div class="col-sm-6 col-lg-4"><span class="text-muted">Estado del préstamo:</span> @Model.Status</div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Número de cuota</th>
+                <th>Fecha de vencimiento</th>
+                <th class="text-end">Valor de la cuota</th>
+                <th class="text-end">Saldo pendiente</th>
+                <th>Estado de pago</th>
+                <th>Atraso</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var installment in Model.Installments)
+            {
+                <tr>
+                    <td>@installment.Number</td>
+                    <td>@installment.DueDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end">RD$ @installment.Amount.ToString("N2")</td>
+                    <td class="text-end">RD$ @installment.PendingBalance.ToString("N2")</td>
+                    <td>@installment.Status</td>
+                    <td>
+                        <span class="badge @(installment.IsLate ? "text-bg-danger" : "text-bg-light border")">@(installment.IsLate ? "Atrasada" : "No")</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

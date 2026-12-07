@@ -1,0 +1,30 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Loans.LoanRiskViewModel
+@{
+    ViewData["Title"] = "Advertencia de riesgo";
+}
+
+<h1 class="h3 mb-3">Advertencia de riesgo</h1>
+
+<div class="alert alert-warning" role="alert">
+    <h2 class="h5 alert-heading">Cliente de alto riesgo</h2>
+    <p class="mb-0">@Model.Message</p>
+</div>
+
+<div class="card card-body shadow-sm mb-3">
+    <div class="row">
+        <div class="col-md-6"><span class="text-muted">Cliente:</span> <strong>@Model.ClientName</strong> (@Model.ClientIdentification)</div>
+        <div class="col-md-6"><span class="text-muted">Préstamo:</span> RD$ @Model.Amount.ToString("N2") a @Model.TermInMonths meses, tasa @Model.AnnualInterestRate.ToString("0.##")%</div>
+        <div class="col-md-4 mt-2"><span class="text-muted">Deuda actual:</span> RD$ @Model.CurrentDebt.ToString("N2")</div>
+        <div class="col-md-4 mt-2"><span class="text-muted">Deuda proyectada:</span> RD$ @Model.ProjectedDebt.ToString("N2")</div>
+        <div class="col-md-4 mt-2"><span class="text-muted">Promedio del sistema:</span> RD$ @Model.AverageDebt.ToString("N2")</div>
+    </div>
+</div>
+
+<form asp-action="ConfirmAssign" method="post" class="d-flex gap-2">
+    <input asp-for="ClientId" type="hidden" />
+    <input asp-for="TermInMonths" type="hidden" />
+    <input asp-for="Amount" type="hidden" />
+    <input asp-for="AnnualInterestRate" type="hidden" />
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    <button type="submit" class="btn btn-danger">Confirmar asignación</button>
+</form>

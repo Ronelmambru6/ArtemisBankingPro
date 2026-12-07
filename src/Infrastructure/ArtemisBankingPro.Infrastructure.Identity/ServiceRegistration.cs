@@ -42,6 +42,7 @@ public static class ServiceRegistration
 
         services.AddScoped<UserActionTokenService>();
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IUserService, UserService>();
 
         return services;
     }
