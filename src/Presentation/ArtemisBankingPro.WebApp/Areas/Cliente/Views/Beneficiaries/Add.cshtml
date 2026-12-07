@@ -1,0 +1,25 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Beneficiaries.AddBeneficiaryViewModel
+@{
+    ViewData["Title"] = "Agregar beneficiario";
+}
+
+<h1 class="h3 mb-3">Agregar beneficiario</h1>
+
+<form asp-action="Add" method="post" novalidate class="card card-body shadow-sm">
+    <div class="row">
+        <div class="col-md-6">
+            <label asp-for="AccountNumber" class="form-label"></label>
+            <input asp-for="AccountNumber" class="form-control font-monospace" maxlength="9" inputmode="numeric" autocomplete="off" />
+            <span asp-validation-for="AccountNumber" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
