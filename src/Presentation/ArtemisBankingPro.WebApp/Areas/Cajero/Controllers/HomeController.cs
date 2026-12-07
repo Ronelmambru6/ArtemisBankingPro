@@ -1,11 +1,15 @@
-using Microsoft.AspNetCore.Authorization;
+using ArtemisBankingPro.Core.Application.Interfaces.Services;
+using ArtemisBankingPro.Core.Application.ViewModels.Cashier;
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtemisBankingPro.WebApp.Areas.Cajero.Controllers;
 
-[Area("Cajero")]
-[Authorize(Roles = "Cajero")]
-public class HomeController : Controller
+public class HomeController(ICashierService cashierService, IMapper mapper) : CashierControllerBase
 {
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index()
+    {
+        var indicators = await cashierService.GetIndicatorsAsync(CurrentUserId);
+        return View(mapper.Map<CashierHomeViewModel>(indicators));
+    }
 }
