@@ -1,6 +1,7 @@
 using ArtemisBankingPro.Core.Application.Dtos.Account;
 using ArtemisBankingPro.Core.Application.Interfaces.Services;
 using ArtemisBankingPro.Core.Application.ViewModels.Account;
+using ArtemisBankingPro.Core.Domain.Constants;
 using ArtemisBankingPro.Core.Domain.Enums;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +18,7 @@ public class LoginController(IAccountService accountService, IMapper mapper) : C
     // ---------------- Login (#5) ----------------
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(bool unauthorized = false)
     {
         // Si ya hay sesión, no se muestra el formulario: se envía al Home de su rol.
         if (User.Identity?.IsAuthenticated == true)
@@ -28,6 +29,10 @@ public class LoginController(IAccountService accountService, IMapper mapper) : C
 
             await accountService.LogoutAsync();
         }
+
+        // Redirigido desde una ruta protegida sin sesión (issue #8).
+        if (unauthorized)
+            TempData["ErrorMessage"] = SecurityMessages.NotAuthenticated;
 
         return View(new LoginViewModel());
     }

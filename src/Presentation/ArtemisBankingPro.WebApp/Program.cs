@@ -2,10 +2,12 @@ using ArtemisBankingPro.Core.Application;
 using ArtemisBankingPro.Infrastructure.Identity;
 using ArtemisBankingPro.Infrastructure.Persistence;
 using ArtemisBankingPro.Infrastructure.Shared;
+using Microsoft.AspNetCore.Mvc.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+// Toda acción exige autenticación salvo las marcadas con [AllowAnonymous] (Login, Home, Error).
+builder.Services.AddControllersWithViews(options => options.Filters.Add(new AuthorizeFilter()));
 
 builder.Services.AddApplicationLayer();
 builder.Services.AddPersistenceLayer(builder.Configuration);
