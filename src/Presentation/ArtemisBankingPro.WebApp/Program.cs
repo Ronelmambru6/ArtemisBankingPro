@@ -11,7 +11,7 @@ builder.Host.UseAbpSerilog("webapp");
 // Toda acción exige autenticación salvo las marcadas con [AllowAnonymous] (Login, Home, Error).
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AuthorizeFilter()));
 
-builder.Services.AddApplicationLayer();
+builder.Services.AddApplicationLayer(includeApiHandlers: false);
 builder.Services.AddPersistenceLayer(builder.Configuration);
 builder.Services.AddIdentityLayerForWebApp(builder.Configuration);
 builder.Services.AddSharedLayer(builder.Configuration);

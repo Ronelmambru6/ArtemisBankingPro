@@ -9,7 +9,11 @@ namespace ArtemisBankingPro.Core.Application;
 
 public static class ServiceRegistration
 {
-    public static IServiceCollection AddApplicationLayer(this IServiceCollection services)
+    /// <param name="includeApiHandlers">
+    /// Registra los handlers de MediatR (features de la Web API, que dependen de servicios JWT). La Web App MVC
+    /// no los usa ni registra esos servicios, así que debe pasar false para que el contenedor valide correctamente.
+    /// </param>
+    public static IServiceCollection AddApplicationLayer(this IServiceCollection services, bool includeApiHandlers = true)
     {
         var assembly = Assembly.GetExecutingAssembly();
 
@@ -17,6 +21,8 @@ public static class ServiceRegistration
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(assembly);
+            if (!includeApiHandlers)
+                cfg.TypeEvaluator = type => type.Namespace?.Contains(".Features.") != true;
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);
