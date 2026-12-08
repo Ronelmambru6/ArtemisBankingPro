@@ -44,6 +44,7 @@ public static class ServiceRegistration
         services.AddScoped<ICashAdvanceRepository, CashAdvanceRepository>();
         services.AddScoped<ILoanManagementRepository, LoanManagementRepository>();
         services.AddScoped<IApiLoanRepository, ApiLoanRepository>();
+        services.AddScoped<IApiCommerceRepository, ApiCommerceRepository>();
 
         return services;
     }
