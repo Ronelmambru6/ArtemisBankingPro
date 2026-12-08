@@ -18,9 +18,14 @@ public class FeatureResult<T>
     public string? Error { get; init; }
     public IReadOnlyList<string> Errors { get; init; } = [];
 
+    /// <summary>Cuerpo propio de la respuesta de error (p. ej. el 409 de alto riesgo del préstamo).</summary>
+    public object? ErrorDetails { get; init; }
+
     public static FeatureResult<T> Ok(T data) => new() { Data = data };
     public static FeatureResult<T> Fail(FeatureErrorType type, string error, IReadOnlyList<string>? errors = null) =>
         new() { ErrorType = type, Error = error, Errors = errors ?? [error] };
+    public static FeatureResult<T> FailWithDetails(FeatureErrorType type, string error, object details) =>
+        new() { ErrorType = type, Error = error, Errors = [error], ErrorDetails = details };
 }
 
 /// <summary>Para comandos sin datos de respuesta (204 No Content).</summary>
