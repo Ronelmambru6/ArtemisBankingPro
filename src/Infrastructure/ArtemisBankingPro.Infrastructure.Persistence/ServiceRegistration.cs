@@ -46,6 +46,7 @@ public static class ServiceRegistration
         services.AddScoped<IApiLoanRepository, ApiLoanRepository>();
         services.AddScoped<IApiCommerceRepository, ApiCommerceRepository>();
         services.AddScoped<IHermesPayRepository, HermesPayRepository>();
+        services.AddScoped<ICommerceUserRepository, CommerceUserRepository>();
 
         return services;
     }
@@ -55,6 +56,10 @@ public static class ServiceRegistration
     {
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationContext>();
+
+        // Crea o actualiza la base de datos del dominio con las migraciones del proyecto.
+        await context.Database.MigrateAsync();
+
         await DefaultDataSeeder.SeedAsync(context);
     }
 }

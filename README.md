@@ -62,28 +62,62 @@ El núcleo no depende de ninguna capa externa.
 
 ## Cómo ejecutar
 
-1. Configurar las cadenas de conexión, JWT y correo en `appsettings.Development.json`
-   de `ArtemisBankingPro.WebApp` y `ArtemisBankingPro.WebApi` (no subir secretos al repositorio).
-2. Aplicar las migraciones:
-   ```bash
-   dotnet ef database update -p src/Infrastructure/ArtemisBankingPro.Infrastructure.Persistence -s src/Presentation/ArtemisBankingPro.WebApp
-   dotnet ef database update -p src/Infrastructure/ArtemisBankingPro.Infrastructure.Identity    -s src/Presentation/ArtemisBankingPro.WebApp
-   ```
-3. Ejecutar:
+### Requisitos
+
+- .NET 9 SDK
+- SQL Server o SQL Server LocalDB (incluido con Visual Studio)
+
+### Pasos
+
+1. Abrir `ArtemisBankingPro.sln` en Visual Studio (o usar `dotnet` desde la carpeta raíz).
+2. Revisar la configuración en `appsettings.json` de `ArtemisBankingPro.WebApp` y de
+   `ArtemisBankingPro.WebApi` (ver la sección siguiente). Por defecto usa LocalDB y no necesita cambios.
+3. Ejecutar la Web App y/o la Web API:
    ```bash
    dotnet run --project src/Presentation/ArtemisBankingPro.WebApp
    dotnet run --project src/Presentation/ArtemisBankingPro.WebApi   # Swagger en /swagger
    ```
+   En Visual Studio basta con iniciar el proyecto deseado (o ambos como proyectos de inicio múltiples).
 4. Pruebas: `dotnet test`
+
+Al arrancar, ambas aplicaciones **aplican las migraciones automáticamente** (se crean las bases de datos
+`ArtemisBankingPro` y `ArtemisBankingProIdentity`) y ejecutan el *seeding* de roles y usuarios de prueba.
+Las migraciones también pueden aplicarse manualmente:
+
+```bash
+dotnet ef database update -p src/Infrastructure/ArtemisBankingPro.Infrastructure.Persistence -s src/Presentation/ArtemisBankingPro.WebApp
+dotnet ef database update -p src/Infrastructure/ArtemisBankingPro.Infrastructure.Identity    -s src/Presentation/ArtemisBankingPro.WebApp
+```
+
+### Configuración
+
+`appsettings.json` (en la Web App y en la Web API) incluye valores de desarrollo listos para ejecutar:
+
+| Sección | Valor por defecto | Descripción |
+|---|---|---|
+| `ConnectionStrings:DefaultConnection` | LocalDB, base `ArtemisBankingPro` | Datos del dominio (cuentas, préstamos, tarjetas, comercios) |
+| `ConnectionStrings:IdentityConnection` | LocalDB, base `ArtemisBankingProIdentity` | Usuarios, roles y tokens de Identity |
+| `JwtSettings` | Clave de desarrollo, 60 minutos | Tokens JWT de la Web API. Cambiar la clave en producción |
+| `MailSettings` | `localhost:587`, sin credenciales | Servidor SMTP para correos de activación, restablecimiento y notificaciones |
+
+Para usar otra base de datos o un servidor de correo real sin modificar el repositorio, usar `dotnet user-secrets`
+(por ejemplo `dotnet user-secrets set "MailSettings:SmtpHost" "smtp.gmail.com" --project src/Presentation/ArtemisBankingPro.WebApp`).
+Si el servidor de correo no está disponible, las operaciones se completan igualmente y se muestra una
+advertencia indicando que el correo no pudo enviarse.
 
 ### Usuarios de prueba (seeding)
 
-| Rol | Usuario | Contraseña |
-|---|---|---|
-| Administrador | _pendiente_ | _pendiente_ |
-| Cajero | _pendiente_ | _pendiente_ |
-| Cliente | _pendiente_ | _pendiente_ |
-| Comercio | _pendiente_ | _pendiente_ |
+Estos usuarios se crean activos al iniciar la aplicación. Contraseña de todos: `123P@$$word!`
+
+| Rol | Usuario | Correo | Acceso |
+|---|---|---|---|
+| Administrador | `admin` | admin@artemisbank.com | Web App y Web API |
+| Cajero | `cajero` | cajero@artemisbank.com | Web App |
+| Cliente | `cliente` | cliente@artemisbank.com | Web App (cuenta principal con RD$10,000.00) |
+| Comercio | `comercio` | comercio@artemisbank.com | Web API / Hermes Pay (comercio "Tienda Demo") |
+
+Web API: iniciar sesión con `POST /account/login` usando el usuario y la contraseña, y enviar el token en el
+encabezado `Authorization: Bearer {token}` (en Swagger, botón **Authorize**).
 
 ## Planificación (Sprints)
 
