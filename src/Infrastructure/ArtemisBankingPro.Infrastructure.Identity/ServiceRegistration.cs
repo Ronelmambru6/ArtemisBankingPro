@@ -86,6 +86,10 @@ public static class ServiceRegistration
     public static async Task RunIdentitySeedsAsync(this IServiceProvider serviceProvider)
     {
         using var scope = serviceProvider.CreateScope();
+
+        // Crea o actualiza la base de datos de Identity con las migraciones del proyecto.
+        await scope.ServiceProvider.GetRequiredService<IdentityContext>().Database.MigrateAsync();
+
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         await IdentitySeeder.SeedAsync(userManager, roleManager);

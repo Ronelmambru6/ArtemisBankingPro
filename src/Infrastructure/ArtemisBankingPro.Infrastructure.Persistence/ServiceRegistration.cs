@@ -55,6 +55,10 @@ public static class ServiceRegistration
     {
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationContext>();
+
+        // Crea o actualiza la base de datos del dominio con las migraciones del proyecto.
+        await context.Database.MigrateAsync();
+
         await DefaultDataSeeder.SeedAsync(context);
     }
 }
