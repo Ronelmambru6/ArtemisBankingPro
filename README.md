@@ -116,7 +116,7 @@ Estos usuarios se crean activos al iniciar la aplicación. Contraseña de todos:
 | Cliente | `cliente` | cliente@artemisbank.com | Web App (cuenta principal con RD$10,000.00) |
 | Comercio | `comercio` | comercio@artemisbank.com | Web API / Hermes Pay (comercio "Tienda Demo") |
 
-Web API: iniciar sesión con `POST /account/authenticate` usando el usuario y la contraseña, y enviar el token en el
+Web API: iniciar sesión con `POST /account/login` usando el usuario y la contraseña, y enviar el token en el
 encabezado `Authorization: Bearer {token}` (en Swagger, botón **Authorize**).
 
 ## Planificación (Sprints)
