@@ -45,11 +45,7 @@ public static class ServiceRegistration
         services.AddScoped<ILoanManagementRepository, LoanManagementRepository>();
         services.AddScoped<IApiLoanRepository, ApiLoanRepository>();
         services.AddScoped<IApiCommerceRepository, ApiCommerceRepository>();
-<<<<<<< HEAD
-=======
         services.AddScoped<IHermesPayRepository, HermesPayRepository>();
-        services.AddScoped<ICommerceUserRepository, CommerceUserRepository>();
->>>>>>> cba396594c31cad6d2ae6609084a0bb84a987527
 
         return services;
     }
