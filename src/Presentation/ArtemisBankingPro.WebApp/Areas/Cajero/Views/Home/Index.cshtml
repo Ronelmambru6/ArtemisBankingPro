@@ -1,0 +1,29 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Cashier.CashierHomeViewModel
+@{
+    ViewData["Title"] = "Home - Cajero";
+
+    var cards = new (string Title, int Value)[]
+    {
+        ("Transacciones realizadas hoy", Model.TransactionsToday),
+        ("Pagos realizados hoy", Model.PaymentsToday),
+        ("Depósitos realizados hoy", Model.DepositsToday),
+        ("Retiros realizados hoy", Model.WithdrawalsToday)
+    };
+}
+
+<h1 class="h3 mb-1">Panel del cajero</h1>
+<p class="text-muted mb-4">Bienvenido, @User.Identity?.Name · @DateTime.Today.ToString("dd/MM/yyyy")</p>
+
+<div class="row g-3">
+    @foreach (var card in cards)
+    {
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">@card.Title</div>
+                    <div class="display-6 fw-semibold">@card.Value.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

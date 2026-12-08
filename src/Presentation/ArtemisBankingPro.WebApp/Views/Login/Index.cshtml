@@ -1,0 +1,50 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 text-center mb-1">Artemis Banking Pro</h1>
+                <p class="text-center text-muted mb-4">Iniciar sesión</p>
+
+                @if (TempData["SuccessMessage"] is string success)
+                {
+                    <div class="alert alert-success">@success</div>
+                }
+                @if (TempData["ErrorMessage"] is string error)
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+
+                <form asp-action="Index" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="UserName" class="form-label"></label>
+                        <input asp-for="UserName" class="form-control" autocomplete="username" autofocus />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <a asp-controller="Login" asp-action="ForgotPassword">Restablecer contraseña</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

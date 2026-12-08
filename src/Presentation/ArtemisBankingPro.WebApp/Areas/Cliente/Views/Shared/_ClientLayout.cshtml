@@ -1,0 +1,70 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string? a = null) =>
+        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) &&
+        (a is null || string.Equals(action, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+}
+
+@* Controladores de los demás módulos del cliente:
+   Transactions (#21): Express, CreditCard, Loan, Beneficiary
+   Beneficiaries (#20) · CashAdvances (#22) · Transfers (#23) *@
+<div class="row">
+    <nav class="col-12 col-md-3 col-lg-2 mb-4">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action @Active("Home")"
+               asp-area="Cliente" asp-controller="Home" asp-action="Index">Home</a>
+
+            <div class="list-group-item fw-semibold bg-body-tertiary">Transacciones</div>
+            <a class="list-group-item list-group-item-action ps-4 @Active("Transactions", "Express")"
+               asp-area="Cliente" asp-controller="Transactions" asp-action="Express">Express</a>
+            <a class="list-group-item list-group-item-action ps-4 @Active("Transactions", "CreditCard")"
+               asp-area="Cliente" asp-controller="Transactions" asp-action="CreditCard">Tarjeta de crédito</a>
+            <a class="list-group-item list-group-item-action ps-4 @Active("Transactions", "Loan")"
+               asp-area="Cliente" asp-controller="Transactions" asp-action="Loan">Préstamo</a>
+            <a class="list-group-item list-group-item-action ps-4 @Active("Transactions", "Beneficiary")"
+               asp-area="Cliente" asp-controller="Transactions" asp-action="Beneficiary">Beneficiarios</a>
+
+            <a class="list-group-item list-group-item-action @Active("Beneficiaries")"
+               asp-area="Cliente" asp-controller="Beneficiaries" asp-action="Index">Beneficiarios</a>
+            <a class="list-group-item list-group-item-action @Active("CashAdvances")"
+               asp-area="Cliente" asp-controller="CashAdvances" asp-action="Index">Avance de efectivo</a>
+            <a class="list-group-item list-group-item-action @Active("Transfers")"
+               asp-area="Cliente" asp-controller="Transfers" asp-action="Index">Transferencia</a>
+        </div>
+        <form asp-area="" asp-controller="Login" asp-action="Logout" method="post" class="mt-2">
+            <button type="submit" class="btn btn-outline-danger w-100">Cerrar sesión</button>
+        </form>
+    </nav>
+
+    <section class="col-12 col-md-9 col-lg-10">
+        @if (TempData["SuccessMessage"] is string success)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @success
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @if (TempData["WarningMessage"] is string warning)
+        {
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                @warning
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @error
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </section>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

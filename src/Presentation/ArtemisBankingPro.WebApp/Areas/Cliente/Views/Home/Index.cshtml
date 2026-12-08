@@ -1,0 +1,122 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.ClientProducts.ClientHomeViewModel
+@{
+    ViewData["Title"] = "Mis productos";
+}
+
+<h1 class="h3 mb-1">Mis productos</h1>
+<p class="text-muted mb-4">Bienvenido, @User.Identity?.Name</p>
+
+@if (!Model.HasProducts)
+{
+    <div class="alert alert-info">No posee productos financieros activos.</div>
+}
+
+@if (Model.Accounts.Count > 0)
+{
+    <section class="mb-4">
+        <h2 class="h5">Cuentas de ahorro</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Número de cuenta</th>
+                        <th class="text-end">Balance actual</th>
+                        <th>Tipo de cuenta</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <tr>
+                            <td class="font-monospace">@account.Number</td>
+                            <td class="text-end">RD$ @account.Balance.ToString("N2")</td>
+                            <td>@account.Type</td>
+                            <td class="text-end">
+                                <a asp-action="Account" asp-route-id="@account.Id" class="btn btn-sm btn-outline-primary">Ver detalles</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (Model.Loans.Count > 0)
+{
+    <section class="mb-4">
+        <h2 class="h5">Préstamos</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Número de préstamo</th>
+                        <th class="text-end">Capital aprobado</th>
+                        <th class="text-center">Total de cuotas</th>
+                        <th class="text-center">Cuotas pagadas</th>
+                        <th class="text-end">Monto pendiente</th>
+                        <th class="text-end">Tasa anual</th>
+                        <th class="text-center">Plazo</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var loan in Model.Loans)
+                    {
+                        <tr>
+                            <td class="font-monospace">@loan.Number</td>
+                            <td class="text-end">RD$ @loan.Amount.ToString("N2")</td>
+                            <td class="text-center">@loan.TotalInstallments</td>
+                            <td class="text-center">@loan.PaidInstallments</td>
+                            <td class="text-end">RD$ @loan.PendingAmount.ToString("N2")</td>
+                            <td class="text-end">@loan.AnnualInterestRate.ToString("0.##")%</td>
+                            <td class="text-center">@loan.TermInMonths meses</td>
+                            <td>
+                                <span class="badge @(loan.IsLate ? "text-bg-danger" : "text-bg-success")">@loan.Status</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Loan" asp-route-id="@loan.Id" class="btn btn-sm btn-outline-primary">Ver detalles</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (Model.CreditCards.Count > 0)
+{
+    <section class="mb-4">
+        <h2 class="h5">Tarjetas de crédito</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Número de tarjeta</th>
+                        <th class="text-end">Límite de crédito</th>
+                        <th class="text-center">Expiración</th>
+                        <th class="text-end">Monto adeudado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var card in Model.CreditCards)
+                    {
+                        <tr>
+                            <td class="font-monospace">@card.MaskedNumber</td>
+                            <td class="text-end">RD$ @card.CreditLimit.ToString("N2")</td>
+                            <td class="text-center">@card.Expiration</td>
+                            <td class="text-end">RD$ @card.Debt.ToString("N2")</td>
+                            <td class="text-end">
+                                <a asp-action="CreditCard" asp-route-id="@card.Id" class="btn btn-sm btn-outline-primary">Ver detalles</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

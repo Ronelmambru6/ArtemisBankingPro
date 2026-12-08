@@ -1,0 +1,36 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.ClientTransactions.TransferConfirmationViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4 text-center">@Model.Title</h1>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Titular de la cuenta destino</dt>
+                    <dd class="col-sm-6">@Model.DestinationHolder</dd>
+
+                    <dt class="col-sm-6">Número de cuenta destino</dt>
+                    <dd class="col-sm-6 font-monospace">@Model.DestinationAccountNumber</dd>
+
+                    <dt class="col-sm-6">Monto a transferir</dt>
+                    <dd class="col-sm-6 fw-semibold">RD$ @Model.Amount.ToString("N2")</dd>
+                </dl>
+
+                <p class="fs-5 text-center my-4">¿Está seguro de que desea realizar esta transacción?</p>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <form asp-action="Cancel" method="post">
+                        <button type="submit" class="btn btn-outline-secondary">Cancelar</button>
+                    </form>
+                    <form asp-action="@Model.ConfirmAction" method="post">
+                        <button type="submit" class="btn btn-primary">Confirmar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

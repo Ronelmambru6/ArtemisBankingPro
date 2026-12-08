@@ -1,0 +1,28 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.SavingsAccounts.CancelSavingsAccountViewModel
+@{
+    ViewData["Title"] = "Cancelar cuenta de ahorro";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 mb-3">Cancelar cuenta de ahorro</h1>
+                <p class="mb-1">Cliente: <strong>@Model.ClientName</strong></p>
+                @if (Model.Balance > 0)
+                {
+                    <p class="text-muted small">
+                        El balance de RD$ @Model.Balance.ToString("N2") se transferirá a la cuenta principal del cliente.
+                    </p>
+                }
+                <p class="fs-5 my-4">@Model.ConfirmationMessage</p>
+
+                <form asp-action="Cancel" method="post" class="d-flex justify-content-center gap-2">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-danger">Aceptar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

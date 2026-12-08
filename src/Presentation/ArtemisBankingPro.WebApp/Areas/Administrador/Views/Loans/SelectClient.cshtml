@@ -1,0 +1,68 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Loans.SelectLoanClientViewModel
+@{
+    ViewData["Title"] = "Asignar préstamo";
+}
+
+<h1 class="h3 mb-1">Asignar préstamo</h1>
+<p class="text-muted mb-3">Paso 1 de 2: seleccione el cliente.</p>
+
+<div class="card card-body shadow-sm mb-3">
+    <span class="text-muted">Monto promedio de deuda de los clientes activos</span>
+    <strong class="fs-5">RD$ @Model.AverageDebt.ToString("N2")</strong>
+</div>
+
+<form asp-action="SelectClient" method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-5">
+        <input name="identification" value="@Model.Identification" class="form-control" placeholder="Buscar cliente por cédula" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </div>
+</form>
+
+<form asp-action="SelectClient" method="post">
+    <input type="hidden" name="identification" value="@Model.Identification" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    @if (Model.Clients.Count == 0)
+    {
+        <div class="alert alert-info">No hay clientes activos sin préstamo activo que coincidan con la búsqueda.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Cédula</th>
+                        <th>Nombre y apellido</th>
+                        <th>Correo electrónico</th>
+                        <th class="text-end">Monto total de deuda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in Model.Clients)
+                    {
+                        var inputId = $"client_{client.Id}";
+                        <tr>
+                            <td>
+                                <input class="form-check-input" type="radio" name="selectedClientId" id="@inputId"
+                                       value="@client.Id" checked="@(Model.SelectedClientId == client.Id)" />
+                            </td>
+                            <td><label for="@inputId">@client.Identification</label></td>
+                            <td>@client.FullName</td>
+                            <td>@client.Email</td>
+                            <td class="text-end">RD$ @client.TotalDebt.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="d-flex gap-2 mt-3">
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver atrás</a>
+        <button type="submit" class="btn btn-primary">Siguiente paso</button>
+    </div>
+</form>

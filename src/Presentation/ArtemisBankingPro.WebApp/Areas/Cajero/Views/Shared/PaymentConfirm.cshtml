@@ -1,0 +1,53 @@
+@model ArtemisBankingPro.Core.Application.ViewModels.Payments.PaymentConfirmationViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4 text-center">@Model.Title</h1>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Titular de la cuenta origen</dt>
+                    <dd class="col-sm-6">@Model.SourceAccountHolder</dd>
+
+                    <dt class="col-sm-6">Número de cuenta origen</dt>
+                    <dd class="col-sm-6 font-monospace">@Model.SourceAccountNumber</dd>
+
+                    <dt class="col-sm-6">@Model.TargetHolderCaption</dt>
+                    <dd class="col-sm-6">@Model.TargetHolder</dd>
+
+                    <dt class="col-sm-6">@Model.TargetCaption</dt>
+                    <dd class="col-sm-6 font-monospace">@Model.TargetLabel</dd>
+
+                    <dt class="col-sm-6">Monto ingresado</dt>
+                    <dd class="col-sm-6">RD$ @Model.EnteredAmount.ToString("N2")</dd>
+
+                    <dt class="col-sm-6">Monto efectivo a pagar</dt>
+                    <dd class="col-sm-6 fw-semibold">RD$ @Model.EffectiveAmount.ToString("N2")</dd>
+                </dl>
+
+                @if (Model.EffectiveAmount < Model.EnteredAmount)
+                {
+                    <div class="alert alert-info small mt-3 mb-0">
+                        El monto ingresado excede la deuda pendiente. Solo se debitarán RD$ @Model.EffectiveAmount.ToString("N2").
+                    </div>
+                }
+
+                <p class="fs-5 text-center my-4">¿Está seguro que desea realizar este pago?</p>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <form asp-controller="@controller" asp-action="Cancel" method="post">
+                        <button type="submit" class="btn btn-outline-secondary">Cancelar</button>
+                    </form>
+                    <form asp-controller="@controller" asp-action="Confirm" method="post">
+                        <button type="submit" class="btn btn-primary">Confirmar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

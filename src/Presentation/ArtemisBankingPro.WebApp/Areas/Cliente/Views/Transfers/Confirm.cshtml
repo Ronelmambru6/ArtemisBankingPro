@@ -1,0 +1,35 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.OwnTransfer.OwnTransferConfirmationViewModel
+@{
+    ViewData["Title"] = "Confirmar transferencia";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3 text-center">Confirmar transferencia</h1>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-5">Cuenta de origen</dt>
+                    <dd class="col-sm-7 font-monospace">@Model.OriginAccountNumber</dd>
+                    <dt class="col-sm-5">Cuenta de destino</dt>
+                    <dd class="col-sm-7 font-monospace">@Model.DestinationAccountNumber</dd>
+                    <dt class="col-sm-5">Monto a transferir</dt>
+                    <dd class="col-sm-7">RD$ @Model.Amount.ToString("N2")</dd>
+                </dl>
+
+                <p class="fs-5 text-center">¿Está seguro que desea realizar esta transferencia?</p>
+
+                <form asp-action="Confirm" method="post" class="d-flex justify-content-center gap-2">
+                    <input asp-for="OriginAccountId" type="hidden" />
+                    <input asp-for="OriginAccountNumber" type="hidden" />
+                    <input asp-for="DestinationAccountId" type="hidden" />
+                    <input asp-for="DestinationAccountNumber" type="hidden" />
+                    <input asp-for="Amount" type="hidden" />
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Confirmar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

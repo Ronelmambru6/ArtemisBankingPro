@@ -1,0 +1,58 @@
+﻿@model ArtemisBankingPro.Core.Application.ViewModels.Loans.AssignLoanViewModel
+@{
+    ViewData["Title"] = "Asignar préstamo";
+}
+
+<h1 class="h3 mb-1">Asignar préstamo</h1>
+<p class="text-muted mb-3">Paso 2 de 2: configure el préstamo.</p>
+
+<div class="card card-body shadow-sm mb-3">
+    <div><span class="text-muted">Cliente:</span> <strong>@Model.ClientName</strong></div>
+    <div><span class="text-muted">Cédula:</span> @Model.ClientIdentification</div>
+</div>
+
+<form asp-action="Assign" method="post" novalidate class="card card-body shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input asp-for="ClientId" type="hidden" />
+    <input asp-for="ClientName" type="hidden" />
+    <input asp-for="ClientIdentification" type="hidden" />
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="TermInMonths" class="form-label"></label>
+            <select asp-for="TermInMonths" class="form-select">
+                <option value="">— Seleccione —</option>
+                @foreach (var term in Model.TermOptions)
+                {
+                    <option value="@term" selected="@(Model.TermInMonths == term)">@term meses</option>
+                }
+            </select>
+            <span asp-validation-for="TermInMonths" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Amount" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text">RD$</span>
+                <input asp-for="Amount" type="number" step="0.01" min="0" class="form-control" placeholder="0.00" />
+            </div>
+            <span asp-validation-for="Amount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AnnualInterestRate" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="AnnualInterestRate" type="number" step="0.01" min="0" class="form-control" placeholder="0.00" />
+                <span class="input-group-text">%</span>
+            </div>
+            <span asp-validation-for="AnnualInterestRate" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <a asp-action="SelectClient" class="btn btn-outline-secondary">Volver atrás</a>
+        <button type="submit" class="btn btn-primary">Asignar préstamo</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
