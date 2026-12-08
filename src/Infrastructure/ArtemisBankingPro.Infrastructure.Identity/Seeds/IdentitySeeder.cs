@@ -8,7 +8,7 @@ namespace ArtemisBankingPro.Infrastructure.Identity.Seeds;
 /// <summary>Crea los roles y los usuarios de prueba. Es idempotente: no duplica si ya existen.</summary>
 public static class IdentitySeeder
 {
-    public const string DefaultPassword = "123Pa$$word!";
+    public const string DefaultPassword = "123P@$$word!";
 
     public static async Task SeedAsync(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
     {
