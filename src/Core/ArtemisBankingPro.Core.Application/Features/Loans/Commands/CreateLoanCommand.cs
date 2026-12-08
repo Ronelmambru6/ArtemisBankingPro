@@ -22,7 +22,7 @@ public class CreateLoanCommandValidator : AbstractValidator<CreateLoanCommand>
         RuleFor(c => c.Body.CapitalAmount).NotNull().WithMessage("El monto del préstamo es requerido.")
             .GreaterThan(0).WithMessage("El monto del préstamo debe ser mayor que cero.");
         RuleFor(c => c.Body.TermInMonths).NotNull().WithMessage("El plazo es requerido.")
-            .Must(t => LoanFeatureHelpers.AllowedTerms.Contains(t!.Value)).When(c => c.Body.TermInMonths.HasValue)
+            .Must(t => ApiLoanFeatureHelpers.AllowedTerms.Contains(t!.Value)).When(c => c.Body.TermInMonths.HasValue)
             .WithMessage("El plazo debe ser 6, 12, 18, 24, 30, 36, 42, 48, 54 o 60 meses.");
         RuleFor(c => c.Body.AnnualInterestRate).NotNull().WithMessage("La tasa de interés anual es requerida.")
             .GreaterThanOrEqualTo(0).WithMessage("La tasa de interés anual no puede ser negativa.");
@@ -30,7 +30,7 @@ public class CreateLoanCommandValidator : AbstractValidator<CreateLoanCommand>
 }
 
 public class CreateLoanCommandHandler(
-    ILoanManagementRepository loanRepository,
+    IApiLoanRepository loanRepository,
     IDashboardRepository debtRepository,
     IUserService userService,
     IEmailService emailService,
@@ -60,7 +60,7 @@ public class CreateLoanCommandHandler(
         var rate = body.AnnualInterestRate!.Value;
 
         // ---- Validación de alto riesgo ----
-        var schedule = AmortizationCalculator.Build(amount, rate, term, DateTime.Now);
+        var schedule = FrenchAmortization.Build(amount, rate, term, DateTime.Now);
         var totalToPay = schedule.Sum(r => r.Amount);
 
         var activeClients = await userService.GetActiveClientIdsAsync();
@@ -87,7 +87,7 @@ public class CreateLoanCommandHandler(
         }
 
         // ---- Creación + desembolso (atómico) ----
-        var created = await loanRepository.CreateAsync(new NewLoanDto
+        var created = await loanRepository.CreateAsync(new ApiNewLoanDto
         {
             UserId = client.Id,
             Amount = amount,

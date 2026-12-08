@@ -37,13 +37,13 @@ public static class ServiceRegistration
         services.AddScoped<IClientProductRepository, ClientProductRepository>();
         services.AddScoped<IPrincipalAccountRepository, PrincipalAccountRepository>();
         services.AddScoped<ISavingsAccountManagementRepository, SavingsAccountManagementRepository>();
-        services.AddScoped<ILoanManagementRepository, LoanManagementRepository>();
         services.AddScoped<IOwnTransferRepository, OwnTransferRepository>();
         services.AddScoped<ICreditCardManagementRepository, CreditCardManagementRepository>();
         services.AddScoped<ICashierRepository, CashierRepository>();
         services.AddScoped<IThirdPartyTransferRepository, ThirdPartyTransferRepository>();
         services.AddScoped<ICashAdvanceRepository, CashAdvanceRepository>();
         services.AddScoped<ILoanManagementRepository, LoanManagementRepository>();
+        services.AddScoped<IApiLoanRepository, ApiLoanRepository>();
 
         return services;
     }

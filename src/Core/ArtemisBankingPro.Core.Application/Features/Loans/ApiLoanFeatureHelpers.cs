@@ -3,14 +3,14 @@ using ArtemisBankingPro.Core.Domain.Enums;
 
 namespace ArtemisBankingPro.Core.Application.Features.Loans;
 
-internal static class LoanFeatureHelpers
+internal static class ApiLoanFeatureHelpers
 {
     public static readonly int[] AllowedTerms = [6, 12, 18, 24, 30, 36, 42, 48, 54, 60];
 
     public static string StatusLabel(LoanStatus status) => status == LoanStatus.Active ? "Activo" : "Completado";
     public static string PaymentStatusLabel(bool isLate) => isLate ? "En mora" : "Al día";
 
-    public static LoanListItemResponse ToListItem(LoanSummaryDto l, string clientName) => new()
+    public static LoanListItemResponse ToListItem(ApiLoanSummaryDto l, string clientName) => new()
     {
         Id = l.Id.ToString(),
         LoanNumber = l.Number,

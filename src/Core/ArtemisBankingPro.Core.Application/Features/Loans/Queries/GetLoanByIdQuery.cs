@@ -10,7 +10,7 @@ namespace ArtemisBankingPro.Core.Application.Features.Loans.Queries;
 /// <summary>GET /api/loan/{id} — detalle y tabla de amortización.</summary>
 public record GetLoanByIdQuery(string Id) : IRequest<FeatureResult<LoanDetailResponse>>;
 
-public class GetLoanByIdQueryHandler(ILoanManagementRepository repository, IUserService userService)
+public class GetLoanByIdQueryHandler(IApiLoanRepository repository, IUserService userService)
     : IRequestHandler<GetLoanByIdQuery, FeatureResult<LoanDetailResponse>>
 {
     public async Task<FeatureResult<LoanDetailResponse>> Handle(GetLoanByIdQuery request, CancellationToken cancellationToken)
@@ -34,8 +34,8 @@ public class GetLoanByIdQueryHandler(ILoanManagementRepository repository, IUser
             TermInMonths = loan.TermInMonths,
             MonthlyInstallment = loan.MonthlyInstallment,
             PendingAmount = loan.PendingAmount,
-            Status = LoanFeatureHelpers.StatusLabel(loan.Status),
-            ClientPaymentStatus = LoanFeatureHelpers.PaymentStatusLabel(loan.IsLate),
+            Status = ApiLoanFeatureHelpers.StatusLabel(loan.Status),
+            ClientPaymentStatus = ApiLoanFeatureHelpers.PaymentStatusLabel(loan.IsLate),
             CreatedAt = loan.CreatedAt,
             Amortization = installments.Select(i => new AmortizationRowResponse
             {

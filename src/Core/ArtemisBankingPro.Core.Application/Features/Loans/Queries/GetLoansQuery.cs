@@ -30,7 +30,7 @@ public class GetLoansQueryValidator : AbstractValidator<GetLoansQuery>
 }
 
 public class GetLoansQueryHandler(
-    ILoanManagementRepository repository,
+    IApiLoanRepository repository,
     IUserService userService,
     IEnumerable<IValidator<GetLoansQuery>> validators)
     : IRequestHandler<GetLoansQuery, FeatureResult<PagedResultDto<LoanListItemResponse>>>
@@ -69,7 +69,7 @@ public class GetLoansQueryHandler(
             Page = page.Page,
             PageSize = page.PageSize,
             TotalRecords = page.TotalRecords,
-            Data = page.Data.Select(l => LoanFeatureHelpers.ToListItem(l, names.GetValueOrDefault(l.UserId) ?? "—")).ToList()
+            Data = page.Data.Select(l => ApiLoanFeatureHelpers.ToListItem(l, names.GetValueOrDefault(l.UserId) ?? "—")).ToList()
         });
     }
 }

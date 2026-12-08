@@ -3,13 +3,13 @@ using Xunit;
 
 namespace ArtemisBankingPro.UnitTests.Helpers;
 
-public class AmortizationCalculatorTests
+public class FrenchAmortizationTests
 {
     [Fact]
     public void Build_EjemploDelDocumento_CoincideConLaTabla()
     {
         // RD$100,000 al 12% anual a 12 meses (ejemplo de la API de préstamos).
-        var rows = AmortizationCalculator.Build(100_000m, 12m, 12, new DateTime(2026, 7, 1));
+        var rows = FrenchAmortization.Build(100_000m, 12m, 12, new DateTime(2026, 7, 1));
 
         Assert.Equal(12, rows.Count);
         Assert.All(rows, r => Assert.Equal(8884.88m, r.Amount));
@@ -24,7 +24,7 @@ public class AmortizationCalculatorTests
     [Fact]
     public void Build_PrimeraCuotaVenceElMismoDiaDelMesSiguiente()
     {
-        var rows = AmortizationCalculator.Build(6000m, 10m, 6, new DateTime(2025, 7, 5));
+        var rows = FrenchAmortization.Build(6000m, 10m, 6, new DateTime(2025, 7, 5));
 
         Assert.Equal(new DateTime(2025, 8, 5), rows[0].DueDate);
         Assert.Equal(new DateTime(2025, 9, 5), rows[1].DueDate);
@@ -33,6 +33,6 @@ public class AmortizationCalculatorTests
     [Fact]
     public void MonthlyInstallment_TasaCero_DivideElCapitalEntreLasCuotas()
     {
-        Assert.Equal(1000m, AmortizationCalculator.MonthlyInstallment(12_000m, 0m, 12));
+        Assert.Equal(1000m, FrenchAmortization.MonthlyInstallment(12_000m, 0m, 12));
     }
 }

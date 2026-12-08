@@ -135,7 +135,7 @@ public class ThirdPartyTransferServiceTests
     public async Task Ejecutar_TransfiereYEnviaDosCorreosConAsuntosDelDocumento()
     {
         var sent = new List<EmailRequestDto>();
-        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>())).Callback<EmailRequestDto>(sent.Add).Returns(Task.CompletedTask);
+        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>())).Callback<EmailRequestDto, CancellationToken>((e, _) => sent.Add(e)).Returns(Task.CompletedTask);
 
         var result = await _service.ExecuteAsync(OriginNumber, DestinationNumber, 200m, CashierId);
 
@@ -151,7 +151,7 @@ public class ThirdPartyTransferServiceTests
     [Fact]
     public async Task Ejecutar_FalloDeUnCorreo_MantieneLaTransaccionEIndicaAdvertencia()
     {
-        _email.SetupSequence(e => e.SendAsync(It.IsAny<EmailRequestDto>()))
+        _email.SetupSequence(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("smtp"))
             .Returns(Task.CompletedTask);
 
@@ -159,7 +159,7 @@ public class ThirdPartyTransferServiceTests
 
         Assert.True(result.Success);
         Assert.Equal(ThirdPartyTransferService.EmailFailedMessage, result.Error);
-        _email.Verify(e => e.SendAsync(It.IsAny<EmailRequestDto>()), Times.Exactly(2));
+        _email.Verify(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]
@@ -172,6 +172,6 @@ public class ThirdPartyTransferServiceTests
 
         Assert.False(result.Success);
         Assert.Equal(ThirdPartyTransferService.InsufficientFundsMessage, result.Error);
-        _email.Verify(e => e.SendAsync(It.IsAny<EmailRequestDto>()), Times.Never);
+        _email.Verify(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }
