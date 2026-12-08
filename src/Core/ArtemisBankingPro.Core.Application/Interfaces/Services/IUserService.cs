@@ -36,4 +36,11 @@ public interface IUserService
 
     /// <summary>Nombre y apellido por Id de usuario.</summary>
     Task<IReadOnlyDictionary<string, string>> GetFullNamesAsync(IReadOnlyCollection<string> userIds);
+
+    // API: Gestión de usuarios (#24)
+    /// <summary>Usuarios con rol Comercio, del más reciente al más antiguo.</summary>
+    Task<PagedResultDto<UserDto>> GetCommerceUsersAsync(int page, int pageSize);
+
+    /// <summary>Indica si la cédula, el correo o el usuario ya pertenecen a otro usuario (409 en la API).</summary>
+    Task<UserConflict> FindConflictAsync(string identification, string email, string userName, string? excludeUserId);
 }
