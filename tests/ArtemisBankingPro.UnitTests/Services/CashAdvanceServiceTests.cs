@@ -132,14 +132,14 @@ public class CashAdvanceServiceTests
 
         Assert.False(result.Success);
         Assert.Equal("El avance solicitado excede el crédito disponible de la tarjeta seleccionada.", result.Error);
-        _email.Verify(e => e.SendAsync(It.IsAny<EmailRequestDto>()), Times.Never);
+        _email.Verify(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task AvanceAprobado_AcreditaMontoYCargaMontoMasInteres()
     {
         EmailRequestDto? sent = null;
-        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>())).Callback<EmailRequestDto>(e => sent = e).Returns(Task.CompletedTask);
+        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>())).Callback<EmailRequestDto, CancellationToken>((e, _) => sent = e).Returns(Task.CompletedTask);
 
         var result = await _service.RequestAsync(ClientId, 1, 2, 100m);
 
@@ -154,7 +154,7 @@ public class CashAdvanceServiceTests
     [Fact]
     public async Task FalloDelCorreo_MantieneElAvanceYAvisa()
     {
-        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>())).ThrowsAsync(new InvalidOperationException("smtp"));
+        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("smtp"));
 
         var result = await _service.RequestAsync(ClientId, 1, 2, 100m);
 

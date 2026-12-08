@@ -23,7 +23,7 @@ public class UpdateLoanRateCommandValidator : AbstractValidator<UpdateLoanRateCo
 }
 
 public class UpdateLoanRateCommandHandler(
-    ILoanManagementRepository repository,
+    IApiLoanRepository repository,
     IUserService userService,
     IEmailService emailService,
     IEnumerable<IValidator<UpdateLoanRateCommand>> validators,
@@ -43,11 +43,11 @@ public class UpdateLoanRateCommandHandler(
 
         switch (result.Status)
         {
-            case RateChangeStatus.NotFound:
+            case ApiRateChangeStatus.NotFound:
                 return FeatureResult<NoData>.Fail(FeatureErrorType.NotFound, "El préstamo indicado no existe.");
-            case RateChangeStatus.NotActive:
+            case ApiRateChangeStatus.NotActive:
                 return FeatureResult<NoData>.Fail(FeatureErrorType.BadRequest, "Solo se puede modificar la tasa de interés de préstamos activos.");
-            case RateChangeStatus.NoFutureInstallments:
+            case ApiRateChangeStatus.NoFutureInstallments:
                 return FeatureResult<NoData>.Fail(FeatureErrorType.BadRequest, "No existen cuotas futuras pendientes para recalcular.");
         }
 

@@ -1,12 +1,12 @@
 namespace ArtemisBankingPro.Core.Application.Helpers;
 
-public record AmortizationRow(int Number, DateTime DueDate, decimal Amount, decimal Interest, decimal Principal);
+public record FrenchAmortizationRow(int Number, DateTime DueDate, decimal Amount, decimal Interest, decimal Principal);
 
 /// <summary>
 /// Sistema francés (cuota fija): C = P * [r(1+r)^n] / [(1+r)^n - 1], r = (tasa anual / 100) / 12.
 /// Con tasa 0%: C = P / n. Montos redondeados a 2 decimales; la última cuota absorbe el redondeo del capital.
 /// </summary>
-public static class AmortizationCalculator
+public static class FrenchAmortization
 {
     public static decimal MonthlyInstallment(decimal principal, decimal annualRate, int installments)
     {
@@ -21,20 +21,20 @@ public static class AmortizationCalculator
     }
 
     /// <summary>Tabla nueva: la primera cuota vence el mismo día del mes siguiente a la creación.</summary>
-    public static IReadOnlyList<AmortizationRow> Build(decimal principal, decimal annualRate, int installments, DateTime createdAt)
+    public static IReadOnlyList<FrenchAmortizationRow> Build(decimal principal, decimal annualRate, int installments, DateTime createdAt)
     {
         var dueDates = Enumerable.Range(1, installments).Select(i => createdAt.Date.AddMonths(i)).ToList();
         return Build(principal, annualRate, dueDates, firstNumber: 1);
     }
 
     /// <summary>Recalcula sobre fechas ya definidas (cambio de tasa de cuotas futuras).</summary>
-    public static IReadOnlyList<AmortizationRow> Build(decimal principal, decimal annualRate, IReadOnlyList<DateTime> dueDates, int firstNumber)
+    public static IReadOnlyList<FrenchAmortizationRow> Build(decimal principal, decimal annualRate, IReadOnlyList<DateTime> dueDates, int firstNumber)
     {
         var n = dueDates.Count;
         var r = annualRate / 100m / 12m;
         var installment = MonthlyInstallment(principal, annualRate, n);
         var balance = principal;
-        var rows = new List<AmortizationRow>(n);
+        var rows = new List<FrenchAmortizationRow>(n);
 
         for (var i = 0; i < n; i++)
         {
@@ -50,7 +50,7 @@ public static class AmortizationCalculator
             }
 
             var amount = i == n - 1 ? capital + interest : installment;
-            rows.Add(new AmortizationRow(firstNumber + i, dueDates[i], amount, interest, capital));
+            rows.Add(new FrenchAmortizationRow(firstNumber + i, dueDates[i], amount, interest, capital));
             balance -= capital;
         }
 

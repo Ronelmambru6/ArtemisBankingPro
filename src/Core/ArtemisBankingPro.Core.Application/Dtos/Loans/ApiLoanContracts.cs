@@ -4,7 +4,7 @@ namespace ArtemisBankingPro.Core.Application.Dtos.Loans;
 
 // ---------------- Datos internos (repositorio) ----------------
 
-public class LoanSummaryDto
+public class ApiLoanSummaryDto
 {
     public int Id { get; set; }
     public string Number { get; set; } = string.Empty;
@@ -21,7 +21,7 @@ public class LoanSummaryDto
     public DateTime CreatedAt { get; set; }
 }
 
-public class LoanInstallmentDetailDto
+public class ApiLoanInstallmentDto
 {
     public int Number { get; set; }
     public DateTime DueDate { get; set; }
@@ -33,7 +33,7 @@ public class LoanInstallmentDetailDto
     public bool IsLate { get; set; }
 }
 
-public class NewLoanDto
+public class ApiNewLoanDto
 {
     public string UserId { get; set; } = string.Empty;
     public decimal Amount { get; set; }
@@ -42,11 +42,11 @@ public class NewLoanDto
     public string AdminId { get; set; } = string.Empty;
 }
 
-public record CreatedLoanDto(int Id, string Number, decimal MonthlyInstallment, decimal TotalAmountToPay, DateTime CreatedAt);
+public record ApiCreatedLoanDto(int Id, string Number, decimal MonthlyInstallment, decimal TotalAmountToPay, DateTime CreatedAt);
 
-public enum RateChangeStatus { Ok, NotFound, NotActive, NoFutureInstallments }
+public enum ApiRateChangeStatus { Ok, NotFound, NotActive, NoFutureInstallments }
 
-public record RateChangeResultDto(RateChangeStatus Status, string? LoanNumber = null, string? UserId = null,
+public record ApiRateChangeResultDto(ApiRateChangeStatus Status, string? LoanNumber = null, string? UserId = null,
     decimal? NextInstallmentAmount = null, DateTime? NextDueDate = null);
 
 // ---------------- Respuestas de la API (JSON del documento) ----------------

@@ -126,8 +126,8 @@ public class AdminCreditCardServiceTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(-100)]
+    [InlineData(0.0)]
+    [InlineData(-100.0)]
     [InlineData(null)]
     public async Task Asignar_LimiteNoPositivo_DevuelveMensajeDelDocumento(double? limit)
     {

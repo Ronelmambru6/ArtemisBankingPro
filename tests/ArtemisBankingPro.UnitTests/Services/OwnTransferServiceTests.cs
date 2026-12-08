@@ -126,7 +126,7 @@ public class OwnTransferServiceTests
     public async Task Ejecutar_TransfiereYEnviaUnCorreoSinNumerosCompletos()
     {
         EmailRequestDto? sent = null;
-        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>())).Callback<EmailRequestDto>(e => sent = e).Returns(Task.CompletedTask);
+        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>())).Callback<EmailRequestDto, CancellationToken>((e, _) => sent = e).Returns(Task.CompletedTask);
 
         var result = await _service.ExecuteAsync(ClientId, 1, 2, 200m);
 
@@ -142,7 +142,7 @@ public class OwnTransferServiceTests
     [Fact]
     public async Task Ejecutar_FalloDelCorreo_MantieneLaTransferenciaYAvisa()
     {
-        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>())).ThrowsAsync(new InvalidOperationException("smtp"));
+        _email.Setup(e => e.SendAsync(It.IsAny<EmailRequestDto>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("smtp"));
 
         var result = await _service.ExecuteAsync(ClientId, 1, 2, 200m);
 
