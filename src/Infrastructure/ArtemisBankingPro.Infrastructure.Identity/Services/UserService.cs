@@ -248,6 +248,46 @@ public class UserService(
             .ToDictionaryAsync(u => u.Id, u => u.FirstName + " " + u.LastName);
     }
 
+    // ---------------- API: Gestión de usuarios (#24) ----------------
+
+    public async Task<PagedResultDto<UserDto>> GetCommerceUsersAsync(int page, int pageSize)
+    {
+        var query =
+            from user in context.Users.AsNoTracking()
+            join userRole in context.UserRoles on user.Id equals userRole.UserId
+            join role in context.Roles on userRole.RoleId equals role.Id
+            where role.Name == CommerceRole
+            select user;
+
+        var total = await query.CountAsync();
+        var users = await query
+            .OrderByDescending(u => u.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedResultDto<UserDto>
+        {
+            Page = page,
+            PageSize = pageSize,
+            TotalRecords = total,
+            Data = users.Select(u => ToDto(u, CommerceRole)).ToList()
+        };
+    }
+
+    public async Task<UserConflict> FindConflictAsync(string identification, string email, string userName, string? excludeUserId)
+    {
+        var id = identification.Trim();
+        var normalizedEmail = userManager.NormalizeEmail(email.Trim());
+        var normalizedUserName = userManager.NormalizeName(userName.Trim());
+        var others = context.Users.AsNoTracking().Where(u => excludeUserId == null || u.Id != excludeUserId);
+
+        if (await others.AnyAsync(u => u.Identification == id)) return UserConflict.Identification;
+        if (await others.AnyAsync(u => u.NormalizedEmail == normalizedEmail)) return UserConflict.Email;
+        if (await others.AnyAsync(u => u.NormalizedUserName == normalizedUserName)) return UserConflict.UserName;
+        return UserConflict.None;
+    }
+
     private static readonly string ClientRole = nameof(Roles.Cliente);
 
     private IQueryable<AppUser> ClientsQuery() =>

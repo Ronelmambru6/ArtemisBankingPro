@@ -1,3 +1,4 @@
+using ArtemisBankingPro.Core.Application.Dtos.SavingsAccounts;
 using ArtemisBankingPro.Core.Application.Interfaces.Repositories;
 using ArtemisBankingPro.Core.Domain.Entities;
 using ArtemisBankingPro.Core.Domain.Enums;
@@ -66,4 +67,21 @@ public class PrincipalAccountRepository(ApplicationContext context, IProductNumb
         await context.SaveChangesAsync();
         return true;
     }
+
+    public Task<SavingsAccountDto?> GetPrincipalAccountAsync(string userId) =>
+        context.SavingsAccounts.AsNoTracking()
+            .Where(a => a.UserId == userId && a.Type == AccountType.Principal)
+            .OrderBy(a => a.Status == SavingsAccountStatus.Active ? 0 : 1)
+            .ThenByDescending(a => a.CreatedAt)
+            .Select(a => new SavingsAccountDto
+            {
+                Id = a.Id,
+                Number = a.Number,
+                UserId = a.UserId,
+                Balance = a.Balance,
+                Type = a.Type,
+                Status = a.Status,
+                CreatedAt = a.CreatedAt
+            })
+            .FirstOrDefaultAsync();
 }
